@@ -28,7 +28,7 @@ export default function ObjectsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedObject, setSelectedObject] = useState<InspectionObject | null>(null);
   const [date, setDate] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(Platform.OS === 'ios');
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [creating, setCreating] = useState(false);
 
   const fetchObjects = useCallback(async () => {
@@ -69,7 +69,7 @@ export default function ObjectsScreen() {
   function handleObjectPress(object: InspectionObject) {
     setSelectedObject(object);
     setDate(new Date());
-    setShowDatePicker(Platform.OS === 'ios');
+    setShowDatePicker(false);
   }
 
   async function handleCreateInspection() {
@@ -211,21 +211,20 @@ export default function ObjectsScreen() {
               </Pressable>
             )}
 
-            {showDatePicker && (
-              <DateTimePicker
-                value={date}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                onChange={(_event, selectedDate) => {
-                  if (Platform.OS === 'android') {
-                    setShowDatePicker(false);
-                  }
-                  if (selectedDate) {
-                    setDate(selectedDate);
-                  }
-                }}
-              />
-            )}
+            <DateTimePicker
+              value={date}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'compact' : 'default'}
+              onChange={(_event, selectedDate) => {
+                if (Platform.OS === 'android') {
+                  setShowDatePicker(false);
+                }
+                if (selectedDate) {
+                  setDate(selectedDate);
+                }
+              }}
+              style={{ alignSelf: 'flex-start', marginBottom: 8 }}
+            />
 
             <Pressable
               className="bg-blue-600 rounded-lg py-4 items-center mt-4"
