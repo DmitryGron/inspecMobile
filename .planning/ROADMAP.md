@@ -88,7 +88,13 @@ Plans:
   5. Tapping "Add Photo" on a checklist item detail shows an action sheet (Take Photo / Choose from Library / Cancel); choosing "Take Photo" opens the OS camera via `expo-image-picker` (with correct Android `CAMERA` permission declared, `aspect: [4, 3]`, `quality: 0.7`); the captured photo uploads and appears as a thumbnail
   6. An inspector can tap Close on an open inspection (with a confirmation dialog); the status updates to closed and the penalty score from the backend snapshot appears in the inspection header; tapping Reopen reverses this
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Types alignment, dependency install, service modules (objects/inspections/photos), useObjectsCache hook, app.json plugin, root layout route, Wave 0 service tests
+- [ ] 03-02-PLAN.md — Objects tab screen: paginated list, client-side search, create inspection modal with date picker, 409 conflict handling
+- [ ] 03-03-PLAN.md — My Inspections tab, inspection detail screen, checklist item cards with rating/comment PATCH, components (InspectionCard, ChecklistItemCard, RatingSegmentedButton)
+- [ ] 03-04-PLAN.md — PhotoRow component with camera/library capture, photo upload, close/reopen inspection with confirmation, human verification checkpoint
 
 **UI hint**: yes
 
@@ -139,7 +145,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
 | 2. Authentication | 3/3 | Complete   | 2026-04-09 |
-| 3. Inspector Core Flow | 0/? | Not started | - |
+| 3. Inspector Core Flow | 0/4 | Planned | - |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |
 
@@ -208,4 +214,4 @@ These decisions are locked and must not be revisited during plan execution:
 
 ---
 *Roadmap created: 2026-04-09*
-*Last updated: 2026-04-09 — Phase 2 planned (3 plans across 2 waves)*
+*Last updated: 2026-04-09 — Phase 3 planned (4 plans across 3 waves)*
