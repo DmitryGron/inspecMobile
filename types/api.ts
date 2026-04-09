@@ -5,9 +5,19 @@ export type UserRole = 'admin' | 'user';
 export interface User {
   id: number;
   email: string;
+  name: string;
   role: UserRole;
   isActive: boolean;
   createdAt: string;
+  updatedAt: string;
+}
+
+// Alias for compatibility
+export type UserProfile = User;
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
 }
 
 export type ObjectType = 'restaurant' | 'catering';
@@ -19,6 +29,7 @@ export interface InspectionObject {
   type: ObjectType;
   isActive: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
 export type InspectionStatus = 'open' | 'closed';
@@ -32,6 +43,7 @@ export interface Inspection {
   scheduledDate: string;
   status: InspectionStatus;
   penaltyScore: number | null;
+  checklistItems: ChecklistItem[];
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +57,8 @@ export interface ChecklistItem {
   rating: ChecklistRating | null;
   comment: string | null;
   photos: ChecklistPhoto[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ChecklistPhoto {
@@ -58,10 +72,5 @@ export interface PaginatedResponse<T> {
   data: T[];
   total: number;
   page: number;
-  perPage: number;
-}
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
+  pageSize: number;
 }
