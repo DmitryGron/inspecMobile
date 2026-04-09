@@ -1,11 +1,14 @@
-import { View, Text, TextInput, Image } from 'react-native';
-import type { ChecklistItemWithPhotos, ChecklistRating, ChecklistItemType } from '@/types/api';
+import { View, Text, TextInput } from 'react-native';
+import type { ChecklistItemWithPhotos, ChecklistRating, ChecklistItemType, Photo } from '@/types/api';
 import RatingSegmentedButton from '@/components/RatingSegmentedButton';
+import PhotoRow from '@/components/PhotoRow';
 
 interface ChecklistItemCardProps {
   item: ChecklistItemWithPhotos;
+  inspectionId: number;
   onRatingChange: (itemId: number, rating: ChecklistRating) => void;
   onCommentChange: (itemId: number, comment: string) => void;
+  onPhotosUpdated: (itemId: number, photos: Photo[]) => void;
   disabled?: boolean;
 }
 
@@ -17,8 +20,10 @@ const ITEM_TYPE_LABELS: Record<ChecklistItemType, string> = {
 
 export default function ChecklistItemCard({
   item,
+  inspectionId,
   onRatingChange,
   onCommentChange,
+  onPhotosUpdated,
   disabled = false,
 }: ChecklistItemCardProps) {
   return (
@@ -39,13 +44,13 @@ export default function ChecklistItemCard({
         multiline
         editable={!disabled}
       />
-      {item.photos.length > 0 && (
-        <View className="flex-row mt-3">
-          {item.photos.map((p) => (
-            <Image key={p.id} source={{ uri: p.url }} className="w-16 h-16 rounded mr-2" />
-          ))}
-        </View>
-      )}
+      <PhotoRow
+        photos={item.photos}
+        inspectionId={inspectionId}
+        itemId={item.id}
+        onPhotosUpdated={(newPhotos) => onPhotosUpdated(item.id, newPhotos)}
+        disabled={disabled}
+      />
     </View>
   );
 }
