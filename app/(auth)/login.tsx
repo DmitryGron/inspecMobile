@@ -1,10 +1,114 @@
-import { View, Text } from 'react-native';
+import { AxiosError } from 'axios';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import { authService } from '@/services/auth';
+import { useAuthStore } from '@/store/auth/authStore';
 
 export default function LoginScreen() {
+  const { setTokens } = useAuthStore();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      setError('Please enter email and password.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const tokens = await authService.login(email.trim(), password);
+      await setTokens(tokens.accessToken, tokens.refreshToken);
+      // Root layout routing triggers automatically via status change
+    } catch (err) {
+      const axiosErr = err as AxiosError;
+      if (axiosErr.response?.status === 401) {
+        setError('Invalid email or password.');
+      } else {
+        setError("Couldn't reach the server — check your connection.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <View className="flex-1 bg-blue-500 items-center justify-center">
-      <Text className="text-white text-2xl font-bold">inspecMobile</Text>
-      <Text className="text-white text-base mt-2">Login screen — Phase 2</Text>
-    </View>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      className="flex-1 bg-slate-800"
+    >
+      <View className="flex-1 items-center justify-center px-6">
+        <Text className="text-white text-3xl font-bold mb-2">inspecMobile</Text>
+        <Text className="text-slate-400 text-base mb-8">Inspection Management</Text>
+
+        <View className="w-full bg-white rounded-2xl p-6 shadow-lg">
+          {/* Email input */}
+          <TextInput
+            className="w-full bg-slate-100 rounded-lg px-4 py-3 text-base text-slate-800 mb-4"
+            placeholder="Email"
+            placeholderTextColor="#94a3b8"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={email}
+            onChangeText={(text) => {
+              setEmail(text);
+              setError(null);
+            }}
+            editable={!loading}
+          />
+
+          {/* Password input with show/hide toggle */}
+          <View className="w-full flex-row items-center bg-slate-100 rounded-lg mb-6">
+            <TextInput
+              className="flex-1 px-4 py-3 text-base text-slate-800"
+              placeholder="Password"
+              placeholderTextColor="#94a3b8"
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                setError(null);
+              }}
+              editable={!loading}
+            />
+            <TouchableOpacity className="px-3" onPress={() => setShowPassword((prev) => !prev)}>
+              <Text>{showPassword ? '🙈' : '👁'}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Submit button */}
+          <TouchableOpacity
+            className={`w-full bg-blue-600 rounded-lg py-3 items-center${loading ? ' opacity-50' : ''}`}
+            onPress={handleLogin}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="white" />
+            ) : (
+              <Text className="text-white text-base font-semibold">Sign In</Text>
+            )}
+          </TouchableOpacity>
+
+          {/* Inline error display */}
+          {error && (
+            <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>
+          )}
+        </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
