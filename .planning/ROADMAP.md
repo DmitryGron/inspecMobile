@@ -92,7 +92,7 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md — Types alignment, dependency install, service modules (objects/inspections/photos), useObjectsCache hook, app.json plugin, root layout route, Wave 0 service tests
-- [ ] 03-02-PLAN.md — Objects tab screen: paginated list, client-side search, create inspection modal with date picker, 409 conflict handling
+- [x] 03-02-PLAN.md — Objects tab screen: paginated list, client-side search, create inspection modal with date picker, 409 conflict handling
 - [ ] 03-03-PLAN.md — My Inspections tab, inspection detail screen, checklist item cards with rating/comment PATCH, components (InspectionCard, ChecklistItemCard, RatingSegmentedButton)
 - [ ] 03-04-PLAN.md — PhotoRow component with camera/library capture, photo upload, close/reopen inspection with confirmation, human verification checkpoint
 
@@ -145,7 +145,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
 | 2. Authentication | 3/3 | Complete   | 2026-04-09 |
-| 3. Inspector Core Flow | 1/4 | In Progress|  |
+| 3. Inspector Core Flow | 2/4 | In Progress|  |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |
 
