@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-03 — InspectionCard, ChecklistItemCard, RatingSegmentedButton, My Inspections screen, Inspection Detail screen
-last_updated: "2026-04-09T17:08:59.719Z"
+stopped_at: Completed 03-04 — Photo capture/upload and Close/Reopen inspection; Phase 03 complete
+last_updated: "2026-04-09T17:46:18.562Z"
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State: inspecMobile
@@ -23,27 +23,27 @@ progress:
 
 **Core Value:** An inspector can open an object, start an inspection, fill all checklist items with ratings and photos, and submit — reliably, including in low-signal environments.
 
-**Current Focus:** Phase 03 — inspector-core-flow
+**Current Focus:** Phase 04 — offline-queue (next)
 
 ---
 
 ## Current Position
 
-Phase: 03 (inspector-core-flow) — EXECUTING
-Plan: 1 of 4
-**Phase:** 2
-**Plan:** 2/3 plans complete
-**Status:** Executing Phase 03
+Phase: 03 (inspector-core-flow) — COMPLETE
+Plan: 4 of 4
+**Phase:** 3
+**Plan:** 4/4 plans complete
+**Status:** Phase 03 complete — ready for Phase 04
 
 ```
 Phase 1 [##########] 100% ✓
-Phase 2 [██████    ] 67%
-Phase 3 [          ] 0%
+Phase 2 [##########] 100% ✓
+Phase 3 [##########] 100% ✓
 Phase 4 [          ] 0%
 Phase 5 [          ] 0%
 ```
 
-**Overall:** 1/5 phases complete (6/7 plans done)
+**Overall:** 3/5 phases complete (11/11 plans done)
 
 ---
 
@@ -64,6 +64,7 @@ Phase 5 [          ] 0%
 | Phase 03 P01 | 2.5min | 2 tasks | 10 files |
 | Phase 03 P02 | 7min | 2 tasks | 2 files |
 | Phase 03-inspector-core-flow P03 | 235s | 2 tasks | 5 files |
+| Phase 03-inspector-core-flow P04 | 10min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Phase 5 [          ] 0%
 | `/* eslint-env node */` for metro.config.js | eslint-config-universe no-undef flags __dirname without Node.js env declaration | Phase 1 |
 | Auth service is pure (no setTokens call) | login() returns tokens; screen calls setTokens() — keeps service layer decoupled from store | Phase 2 |
 | refreshTokens() uses raw axios (not apiClient) | avoids triggering the 401 retry interceptor loop already set up in lib/api.ts | Phase 2 |
+| ActionSheetIOS on iOS, Alert.alert on Android for photo action sheet | no third-party action sheet library needed; native iOS sheet handles cancel button index correctly | Phase 3 |
+| Lifecycle states (scheduled/in_progress/paused/closed) deferred | human-approved basic open/closed flow as foundation; full lifecycle requires backend changes first | Phase 3 |
 
 ### Active Todos
 
@@ -111,7 +114,7 @@ None.
 
 ### Last Session
 
-**Stopped at:** Completed 03-03 — InspectionCard, ChecklistItemCard, RatingSegmentedButton, My Inspections screen, Inspection Detail screen
+**Stopped at:** Completed 03-04 — Photo capture/upload and Close/Reopen inspection; Phase 03 complete
 
 ### How to Resume
 

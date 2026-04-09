@@ -11,7 +11,7 @@
 
 - [ ] **Phase 1: Foundation & Infrastructure** — Bootstrapped Expo 52 project with nativewind, EAS, axios, zustand, and test harness all wired and verified
 - [x] **Phase 2: Authentication** — Secure login, token persistence, cold-start restore, silent refresh, and role-aware tab routing (completed 2026-04-09)
-- [ ] **Phase 3: Inspector Core Flow** — Complete inspector workflow from object list through checklist item fill, photo capture, and inspection close
+- [x] **Phase 3: Inspector Core Flow** — Complete inspector workflow from object list through checklist item fill, photo capture, and inspection close (completed 2026-04-09)
 - [ ] **Phase 4: Offline Queue** — FIFO mutation queue with NetInfo-triggered drain, localRef remapping, conflict handling, and sync status UI
 - [ ] **Phase 5: Admin Panel** — Admin tab group with all-inspections list, object CRUD, and user CRUD
 
@@ -94,7 +94,7 @@ Plans:
 - [x] 03-01-PLAN.md — Types alignment, dependency install, service modules (objects/inspections/photos), useObjectsCache hook, app.json plugin, root layout route, Wave 0 service tests
 - [x] 03-02-PLAN.md — Objects tab screen: paginated list, client-side search, create inspection modal with date picker, 409 conflict handling
 - [x] 03-03-PLAN.md — My Inspections tab, inspection detail screen, checklist item cards with rating/comment PATCH, components (InspectionCard, ChecklistItemCard, RatingSegmentedButton)
-- [ ] 03-04-PLAN.md — PhotoRow component with camera/library capture, photo upload, close/reopen inspection with confirmation, human verification checkpoint
+- [x] 03-04-PLAN.md — PhotoRow component with camera/library capture, photo upload, close/reopen inspection with confirmation, human verification checkpoint
 
 **UI hint**: yes
 
@@ -145,7 +145,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
 | 2. Authentication | 3/3 | Complete   | 2026-04-09 |
-| 3. Inspector Core Flow | 3/4 | In Progress|  |
+| 3. Inspector Core Flow | 4/4 | Complete   | 2026-04-09 |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |
 

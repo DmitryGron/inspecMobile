@@ -21,10 +21,17 @@ decisions:
   - "handleClose uses Alert.alert confirmation with destructive button style before calling inspectionsService.close"
   - "handleReopen is non-modal — immediate call with error handling only"
   - "PhotoRow replaces static photo view in ChecklistItemCard — cleaner separation of concerns"
+key-decisions:
+  - "ActionSheetIOS on iOS, Alert.alert on Android — no third-party action sheet library needed"
+  - "handleClose uses Alert.alert confirmation with destructive button style before calling inspectionsService.close"
+  - "handleReopen is non-modal — immediate call with error handling only"
+  - "PhotoRow replaces static photo view in ChecklistItemCard — cleaner separation of concerns"
+  - "Lifecycle states (scheduled/in_progress/paused/closed) deferred to a separate phase pending backend changes — human approved basic open/closed flow as the foundation"
+requirements-completed: [INSP-06, INSP-07, INSP-08]
 metrics:
-  duration: "~131s"
+  duration: "~10 min"
   completed_date: "2026-04-09"
-  tasks_completed: 2
+  tasks_completed: 3
   tasks_total: 3
   files_modified: 3
 ---
@@ -41,7 +48,7 @@ metrics:
 |------|------|--------|-------|
 | 1 | Build PhotoRow component | 9c6b84a | components/PhotoRow.tsx |
 | 2 | Integrate PhotoRow + Close/Reopen | 4c142cf | components/ChecklistItemCard.tsx, app/inspection/[id].tsx |
-| 3 | Human verification checkpoint | — | PENDING |
+| 3 | Human verification checkpoint | — | APPROVED |
 
 ---
 
@@ -85,7 +92,11 @@ None — all data flows are wired end-to-end.
 
 ## Checkpoint Status
 
-Task 3 is a `checkpoint:human-verify` — requires human to verify the complete inspector core flow on device/simulator. The 12-step verification flow is documented in the plan.
+Task 3 `checkpoint:human-verify` — **APPROVED by human.**
+
+The complete inspector core flow (objects list, create inspection, checklist rating/comment, photo capture/upload, close/reopen with penalty score) was verified and approved as the working foundation.
+
+**Deferral note:** Lifecycle states (`scheduled`, `in_progress`, `paused`, `closed`) will be added as a separate phase after backend changes are completed. The current `open`/`closed` binary status is sufficient for the approved flow.
 
 ## Self-Check
 
