@@ -61,7 +61,12 @@ Plans:
   4. Tapping Logout from the Profile tab clears both tokens from SecureStore, clears the zustand auth store, and returns the user to the login screen with no route-back possible
   5. An inspector navigating directly to an admin route (or vice versa) via deep link lands on a 404 screen rather than the unauthorized route group
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Auth service layer (login/refresh/logout API calls) and login screen UI with form, loading, error handling
+- [ ] 02-02-PLAN.md — Cold-start token restoration: JWT expiry check in initialize(), conditional silent refresh, tests
+- [ ] 02-03-PLAN.md — Profile screens (inspector + admin) with logout, 404 not-found screen, full flow verification checkpoint
 
 **UI hint**: yes
 
@@ -133,7 +138,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
-| 2. Authentication | 0/? | Not started | - |
+| 2. Authentication | 0/3 | Not started | - |
 | 3. Inspector Core Flow | 0/? | Not started | - |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |
@@ -203,4 +208,4 @@ These decisions are locked and must not be revisited during plan execution:
 
 ---
 *Roadmap created: 2026-04-09*
-*Last updated: 2026-04-09 — Phase 1 planned (4 plans across 3 waves)*
+*Last updated: 2026-04-09 — Phase 2 planned (3 plans across 2 waves)*
