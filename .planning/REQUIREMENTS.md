@@ -7,10 +7,10 @@
 
 ### Foundation
 
-- [ ] **FOUND-01**: Expo 52 project bootstrapped with expo-router v4, TypeScript strict mode, and file-based routing (app/ directory with route groups)
-- [ ] **FOUND-02**: nativewind v4 configured with correct metro.config.js, babel.config.js, tailwind.config.js, and global.css (no expo-router/babel deprecation, tailwindcss v3 not v4)
-- [ ] **FOUND-03**: ESLint (eslint-config-universe) + Prettier configured and passing
-- [ ] **FOUND-04**: EAS build configured with development, preview, and production profiles; EXPO_PUBLIC_ env vars per profile (including EXPO_PUBLIC_API_URL)
+- [x] **FOUND-01**: Expo 52 project bootstrapped with expo-router v4, TypeScript strict mode, and file-based routing (app/ directory with route groups) — Plan 01 complete
+- [x] **FOUND-02**: nativewind v4 configured with correct metro.config.js, babel.config.js, tailwind.config.js, and global.css (no expo-router/babel deprecation, tailwindcss v3 not v4) — Plan 01 complete
+- [x] **FOUND-03**: ESLint (eslint-config-universe) + Prettier configured and passing — Plan 01 complete
+- [x] **FOUND-04**: EAS build configured with development, preview, and production profiles; EXPO_PUBLIC_ env vars per profile (including EXPO_PUBLIC_API_URL) — Plan 01 complete
 - [ ] **FOUND-05**: Axios instance with base URL from env, Authorization header injection, and JWT refresh interceptor (singleton refreshPromise to prevent concurrent 401 storms)
 - [ ] **FOUND-06**: zustand v5 auth store with expo-secure-store token persistence (not AsyncStorage); handles access + refresh token pair
 - [ ] **FOUND-07**: jest-expo test harness configured and running
