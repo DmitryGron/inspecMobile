@@ -34,7 +34,13 @@
   4. The axios instance reads `EXPO_PUBLIC_API_URL` from the development EAS profile env block and attaches an `Authorization: Bearer` header when an access token is present in the zustand auth store
   5. The app directory contains `(auth)/`, `(inspector)/`, and `(admin)/` route group folders with stub `_layout.tsx` files, and the root layout navigates to `(auth)/login` when no tokens are present
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Expo 52 bootstrap, all dependencies installed, four nativewind config files, EAS profiles, ESLint/Prettier
+- [ ] 01-02-PLAN.md — App directory structure, route group layouts, placeholder screens, types and constants
+- [ ] 01-03-PLAN.md — zustand auth store (SecureStore-backed), queue store scaffold, axios API client with 401 refresh interceptor
+- [ ] 01-04-PLAN.md — jest-expo test suite: authStore and API client tests, full suite green
 
 **UI hint**: yes
 
@@ -126,7 +132,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Infrastructure | 1/4 | In progress | - |
+| 1. Foundation & Infrastructure | 3/4 | In progress | - |
 | 2. Authentication | 0/? | Not started | - |
 | 3. Inspector Core Flow | 0/? | Not started | - |
 | 4. Offline Queue | 0/? | Not started | - |
@@ -197,4 +203,4 @@ These decisions are locked and must not be revisited during plan execution:
 
 ---
 *Roadmap created: 2026-04-09*
-*Last updated: 2026-04-09 after initial creation*
+*Last updated: 2026-04-09 — Phase 1 planned (4 plans across 3 waves)*
