@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import { StateCreator } from 'zustand';
 
+import { authService } from '@/services/auth';
+
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 export interface AuthState {
@@ -38,15 +40,48 @@ export const createAuthSlice: StateCreator<
       set({ status: 'unauthenticated' });
       return;
     }
-    // Decode role from JWT payload (no verification needed client-side — server verifies)
+
+    // Decode JWT payload (no verification needed client-side — server verifies)
     const payload = JSON.parse(atob(access.split('.')[1]));
-    set({
-      status: 'authenticated',
-      accessToken: access,
-      refreshToken: refresh,
-      userId: payload.sub,
-      role: payload.role,
-    });
+    const isExpired = payload.exp < Date.now() / 1000;
+
+    if (!isExpired) {
+      // Token still valid — use directly, no network call (per D-07)
+      set({
+        status: 'authenticated',
+        accessToken: access,
+        refreshToken: refresh,
+        userId: payload.sub,
+        role: payload.role,
+      });
+      return;
+    }
+
+    // Token expired — attempt silent refresh (per D-07)
+    try {
+      const tokens = await authService.refreshTokens(refresh);
+      await SecureStore.setItemAsync('accessToken', tokens.accessToken);
+      await SecureStore.setItemAsync('refreshToken', tokens.refreshToken);
+      const newPayload = JSON.parse(atob(tokens.accessToken.split('.')[1]));
+      set({
+        status: 'authenticated',
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        userId: newPayload.sub,
+        role: newPayload.role,
+      });
+    } catch {
+      // Refresh failed — clear everything and route to login (per D-08)
+      await SecureStore.deleteItemAsync('accessToken');
+      await SecureStore.deleteItemAsync('refreshToken');
+      set({
+        status: 'unauthenticated',
+        accessToken: null,
+        refreshToken: null,
+        userId: null,
+        role: null,
+      });
+    }
   },
 
   setTokens: async (access, refresh) => {
