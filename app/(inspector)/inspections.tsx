@@ -1,0 +1,9 @@
+import { View, Text } from 'react-native';
+
+export default function InspectionsScreen() {
+  return (
+    <View className="flex-1 bg-white items-center justify-center">
+      <Text className="text-gray-800 text-lg">My Inspections — Phase 3</Text>
+    </View>
+  );
+}
