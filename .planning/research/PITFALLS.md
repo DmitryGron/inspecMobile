@@ -183,7 +183,7 @@ export const useMyStore = create(
     "development": {
       "developmentClient": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:3000"
+        "EXPO_PUBLIC_API_URL": "http://localhost:3003"
       }
     },
     "production": {
@@ -197,7 +197,7 @@ export const useMyStore = create(
 
 **Local development:** Use a `.env.local` file:
 ```
-EXPO_PUBLIC_API_URL=http://localhost:3000
+EXPO_PUBLIC_API_URL=http://localhost:3003
 ```
 
 **The petHub reference `eas.json` has no `env` section at all.** InspecMobile needs it because the backend URL changes between dev/preview/production.

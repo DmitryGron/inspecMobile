@@ -198,7 +198,7 @@ inspecMobile/
 ├── tsconfig.json                   # Includes .expo/types, expo-env.d.ts, nativewind-env.d.ts
 ├── eas.json                        # development/preview/production profiles + EXPO_PUBLIC_API_URL env blocks
 ├── app.json                        # newArchEnabled: true, typedRoutes: true, expo-image-picker plugin
-└── .env.local                      # EXPO_PUBLIC_API_URL=http://localhost:3000 for local Metro runs
+└── .env.local                      # EXPO_PUBLIC_API_URL=http://localhost:3003 for local Metro runs
 ```
 
 ### Pattern 1: nativewind v4 — Four Config Files (All Required Simultaneously)
@@ -332,7 +332,7 @@ Note: petHub uses `"moduleResolution": "node"`. This works at these exact versio
       "distribution": "internal",
       "ios": { "simulator": true },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://localhost:3000"
+        "EXPO_PUBLIC_API_URL": "http://localhost:3003"
       }
     },
     "preview": {
@@ -353,7 +353,7 @@ Note: petHub uses `"moduleResolution": "node"`. This works at these exact versio
 
 **For local Metro development** (without building an EAS binary), create `.env.local`:
 ```
-EXPO_PUBLIC_API_URL=http://localhost:3000
+EXPO_PUBLIC_API_URL=http://localhost:3003
 ```
 
 ### Pattern 4: Root Layout with Auth Store Initialization
@@ -809,7 +809,7 @@ module.exports = {
 | EAS CLI | EAS Build | Needs verification | `eas --version` | Install: `npm install -g eas-cli` |
 | Xcode / iOS Simulator | EAS dev build (iOS) | macOS assumed, verify Xcode | `xcodebuild -version` | Use Android emulator instead |
 | Android emulator | EAS dev build (Android) | Needs verification | `emulator -list-avds` | Use iOS simulator |
-| inspecBE running locally | EXPO_PUBLIC_API_URL=http://localhost:3000 | Assumed for dev | Check `curl localhost:3000/health` | Use a staging URL in .env.local |
+| inspecBE running locally | EXPO_PUBLIC_API_URL=http://localhost:3003 | Assumed for dev | Check `curl localhost:3003/health` | Use a staging URL in .env.local |
 
 **Pre-work for the executor:** Before starting Phase 1 implementation, verify:
 1. `eas --version` — if not found, install with `npm install -g eas-cli`

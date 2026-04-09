@@ -2,7 +2,7 @@
 phase: 3
 slug: inspector-core-flow
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-04-09
 ---
@@ -38,16 +38,16 @@ created: 2026-04-09
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 3-01-01 | 01 | 0 | INSP-01 | unit | `npx jest --testPathPattern="objectService"` | ❌ W0 | ⬜ pending |
-| 3-01-02 | 01 | 1 | INSP-01 | unit | `npx jest --testPathPattern="objectService"` | ❌ W0 | ⬜ pending |
+| 3-01-01 | 01 | 0 | INSP-01 | unit | `npx jest --testPathPattern="objects"` | ❌ W0 | ⬜ pending |
+| 3-01-02 | 01 | 1 | INSP-01 | unit | `npx jest --testPathPattern="objects"` | ❌ W0 | ⬜ pending |
 | 3-01-03 | 01 | 1 | INSP-01 | manual | device: paginated list visible | — | ⬜ pending |
-| 3-02-01 | 02 | 1 | INSP-02,INSP-03 | unit | `npx jest --testPathPattern="inspectionService"` | ❌ W0 | ⬜ pending |
+| 3-02-01 | 02 | 1 | INSP-02,INSP-03 | unit | `npx jest --testPathPattern="inspections"` | ❌ W0 | ⬜ pending |
 | 3-02-02 | 02 | 1 | INSP-02 | manual | device: 409 surfaces error + nav target | — | ⬜ pending |
 | 3-02-03 | 02 | 1 | INSP-03 | manual | device: My Inspections sorted descending | — | ⬜ pending |
-| 3-03-01 | 03 | 1 | INSP-04 | unit | `npx jest --testPathPattern="checklistService"` | ❌ W0 | ⬜ pending |
+| 3-03-01 | 03 | 1 | INSP-04 | unit | `npx jest --testPathPattern="inspections"` | ❌ W0 | ⬜ pending |
 | 3-03-02 | 03 | 1 | INSP-04 | manual | device: PATCH fires on rating/comment change | — | ⬜ pending |
 | 3-04-01 | 04 | 1 | INSP-05 | manual | device: photo upload + thumbnail visible | — | ⬜ pending |
-| 3-04-02 | 04 | 1 | INSP-06 | unit | `npx jest --testPathPattern="inspectionService"` | ❌ W0 | ⬜ pending |
+| 3-04-02 | 04 | 1 | INSP-06 | unit | `npx jest --testPathPattern="inspections"` | ❌ W0 | ⬜ pending |
 | 3-04-03 | 04 | 1 | INSP-06 | manual | device: close/reopen updates status + penalty score | — | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -56,9 +56,9 @@ created: 2026-04-09
 
 ## Wave 0 Requirements
 
-- [ ] `__tests__/services/objectService.test.ts` — stubs for INSP-01
-- [ ] `__tests__/services/inspectionService.test.ts` — stubs for INSP-02, INSP-03, INSP-06
-- [ ] `__tests__/services/checklistService.test.ts` — stubs for INSP-04
+- [ ] `__tests__/services/objects.test.ts` — stubs for INSP-01
+- [ ] `__tests__/services/inspections.test.ts` — stubs for INSP-02, INSP-03, INSP-04, INSP-06 (checklist updates covered here)
+- [ ] `__tests__/services/photos.test.ts` — stubs for INSP-05
 
 *Existing jest-expo infrastructure from Phase 1 covers framework setup.*
 
@@ -79,11 +79,11 @@ created: 2026-04-09
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 30s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-04-09
