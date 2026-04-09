@@ -17,8 +17,8 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: Login screen accepts email + password; on success stores access token + refresh token via expo-secure-store
-- [ ] **AUTH-02**: Access token auto-refreshed via axios interceptor before expiry; new access+refresh pair stored on success
+- [x] **AUTH-01**: Login screen accepts email + password; on success stores access token + refresh token via expo-secure-store
+- [x] **AUTH-02**: Access token auto-refreshed via axios interceptor before expiry; new access+refresh pair stored on success
 - [ ] **AUTH-03**: Logout clears stored tokens and navigates to login screen
 - [ ] **AUTH-04**: App restores auth state on cold start (reads tokens from SecureStore, validates, routes to correct tabs)
 - [ ] **AUTH-05**: Role-based tab layout: inspector sees Inspector tabs; admin sees Admin tabs (separate expo-router route groups)
@@ -92,8 +92,8 @@
 | FOUND-05 | Phase 1 | Pending |
 | FOUND-06 | Phase 1 | Pending |
 | FOUND-07 | Phase 1 | Pending |
-| AUTH-01 | Phase 2 | Pending |
-| AUTH-02 | Phase 2 | Pending |
+| AUTH-01 | Phase 2 | Complete |
+| AUTH-02 | Phase 2 | Complete |
 | AUTH-03 | Phase 2 | Pending |
 | AUTH-04 | Phase 2 | Pending |
 | AUTH-05 | Phase 2 | Pending |

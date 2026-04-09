@@ -64,7 +64,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Auth service layer (login/refresh/logout API calls) and login screen UI with form, loading, error handling
+- [x] 02-01-PLAN.md — Auth service layer (login/refresh/logout API calls) and login screen UI with form, loading, error handling
 - [ ] 02-02-PLAN.md — Cold-start token restoration: JWT expiry check in initialize(), conditional silent refresh, tests
 - [ ] 02-03-PLAN.md — Profile screens (inspector + admin) with logout, 404 not-found screen, full flow verification checkpoint
 
@@ -138,7 +138,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
-| 2. Authentication | 0/3 | Not started | - |
+| 2. Authentication | 1/3 | In Progress|  |
 | 3. Inspector Core Flow | 0/? | Not started | - |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |

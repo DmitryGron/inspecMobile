@@ -2,13 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: In progress
-last_updated: "2026-04-09T21:00:00Z"
+status: executing
+stopped_at: Completed 02-01 — login screen and auth service (2026-04-09)
+last_updated: "2026-04-09T15:57:39.934Z"
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 7
+  completed_plans: 5
 ---
 
 # Project State: inspecMobile
@@ -22,26 +23,27 @@ progress:
 
 **Core Value:** An inspector can open an object, start an inspection, fill all checklist items with ratings and photos, and submit — reliably, including in low-signal environments.
 
-**Current Focus:** Phase 01 — Foundation & Infrastructure
+**Current Focus:** Phase 02 — authentication
 
 ---
 
 ## Current Position
 
-Phase: 01 (Foundation & Infrastructure) — COMPLETE ✓
-**Phase:** 1
-**Plan:** All 4/4 plans complete
-**Status:** Phase 01 done, ready for Phase 02
+Phase: 02 (authentication) — EXECUTING
+Plan: 2 of 3
+**Phase:** 2
+**Plan:** 1/3 plans complete
+**Status:** Executing Phase 02
 
 ```
 Phase 1 [##########] 100% ✓
-Phase 2 [          ] 0%
+Phase 2 [███       ] 33%
 Phase 3 [          ] 0%
 Phase 4 [          ] 0%
 Phase 5 [          ] 0%
 ```
 
-**Overall:** 1/5 phases complete
+**Overall:** 1/5 phases complete (5/7 plans done)
 
 ---
 
@@ -57,6 +59,7 @@ Phase 5 [          ] 0%
 | Phase 01-P02 duration | ~10 min / 3 tasks / 10 files |
 | Phase 01-P03 duration | ~15 min / 2 tasks / 9 files |
 | Phase 01-P04 duration | ~20 min / 3 tasks / 6 files |
+| Phase 02-P01 duration | 15min / 2 tasks / 3 files |
 
 ---
 
@@ -74,6 +77,8 @@ Phase 5 [          ] 0%
 | tailwindcss v3 (not v4/Oxide) | nativewind v4 peer requires tailwindcss ^3.x; v4 Oxide breaks the nativewind pipeline | Phase 1 |
 | `EXPO_PUBLIC_API_URL` per eas.json profile | petHub has no `env` block in eas.json; inspecMobile needs per-profile backend URL | Phase 1 |
 | `/* eslint-env node */` for metro.config.js | eslint-config-universe no-undef flags __dirname without Node.js env declaration | Phase 1 |
+| Auth service is pure (no setTokens call) | login() returns tokens; screen calls setTokens() — keeps service layer decoupled from store | Phase 2 |
+| refreshTokens() uses raw axios (not apiClient) | avoids triggering the 401 retry interceptor loop already set up in lib/api.ts | Phase 2 |
 
 ### Active Todos
 
@@ -85,6 +90,7 @@ Phase 5 [          ] 0%
 - [x] Phase 1: Wire axios singleton with refresh interceptor and singleton refreshPromise (Plan 03 DONE)
 - [x] Phase 1: Build zustand auth store with expo-secure-store token persistence (Plan 03 DONE)
 - [x] Phase 1: Configure jest-expo and write baseline tests (Plan 04 DONE)
+- [x] Phase 2: Build auth service (services/auth.ts) and login screen (Plan 01 DONE)
 
 ### Blockers
 
@@ -102,7 +108,7 @@ None.
 
 ### Last Session
 
-**Stopped at:** Completed Phase 01 — all 4/4 plans done (2026-04-09)
+**Stopped at:** Completed 02-01 — login screen and auth service (2026-04-09)
 
 ### How to Resume
 
