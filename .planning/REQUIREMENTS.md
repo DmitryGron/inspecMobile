@@ -25,14 +25,14 @@
 
 ### Inspector Flow
 
-- [ ] **INSP-01**: Object list screen shows all active restaurants and catering objects (paginated); inspector can search/filter by name
-- [ ] **INSP-02**: Inspector can create a new inspection: select object from list, pick inspection date; only one open inspection per object allowed (409 conflict surfaced as actionable error)
-- [ ] **INSP-03**: My Inspections screen lists inspector's own inspections with status (open/closed) and object name
-- [ ] **INSP-04**: Inspection detail screen shows all 3 checklist items: personal hygiene, product expiration date, portion standard
-- [ ] **INSP-05**: Each checklist item shows rating selector (3-segment button: bad / good / cant_evaluate), optional comment field, and photo row
-- [ ] **INSP-06**: Inspector can attach a photo to a checklist item via camera capture (expo-image-picker, OS native camera); photo resized before upload
-- [ ] **INSP-07**: Inspector can close an open inspection (status → closed); can reopen a closed inspection
-- [ ] **INSP-08**: Penalty score is displayed on the inspection detail screen (read from backend snapshot, no mobile-side calculation)
+- [x] **INSP-01**: Object list screen shows all active restaurants and catering objects (paginated); inspector can search/filter by name
+- [x] **INSP-02**: Inspector can create a new inspection: select object from list, pick inspection date; only one open inspection per object allowed (409 conflict surfaced as actionable error)
+- [x] **INSP-03**: My Inspections screen lists inspector's own inspections with status (open/closed) and object name
+- [x] **INSP-04**: Inspection detail screen shows all 3 checklist items: personal hygiene, product expiration date, portion standard
+- [x] **INSP-05**: Each checklist item shows rating selector (3-segment button: bad / good / cant_evaluate), optional comment field, and photo row
+- [x] **INSP-06**: Inspector can attach a photo to a checklist item via camera capture (expo-image-picker, OS native camera); photo resized before upload
+- [x] **INSP-07**: Inspector can close an open inspection (status → closed); can reopen a closed inspection
+- [x] **INSP-08**: Penalty score is displayed on the inspection detail screen (read from backend snapshot, no mobile-side calculation)
 
 ### Admin Panel
 
@@ -97,14 +97,14 @@
 | AUTH-03 | Phase 2 | Complete |
 | AUTH-04 | Phase 2 | Complete |
 | AUTH-05 | Phase 2 | Complete |
-| INSP-01 | Phase 3 | Pending |
-| INSP-02 | Phase 3 | Pending |
-| INSP-03 | Phase 3 | Pending |
-| INSP-04 | Phase 3 | Pending |
-| INSP-05 | Phase 3 | Pending |
-| INSP-06 | Phase 3 | Pending |
-| INSP-07 | Phase 3 | Pending |
-| INSP-08 | Phase 3 | Pending |
+| INSP-01 | Phase 3 | Complete |
+| INSP-02 | Phase 3 | Complete |
+| INSP-03 | Phase 3 | Complete |
+| INSP-04 | Phase 3 | Complete |
+| INSP-05 | Phase 3 | Complete |
+| INSP-06 | Phase 3 | Complete |
+| INSP-07 | Phase 3 | Complete |
+| INSP-08 | Phase 3 | Complete |
 | OFFQ-01 | Phase 4 | Pending |
 | OFFQ-02 | Phase 4 | Pending |
 | OFFQ-03 | Phase 4 | Pending |
