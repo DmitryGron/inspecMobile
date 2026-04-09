@@ -1,7 +1,8 @@
 import './global.css';
-import { useEffect } from 'react';
 import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
+
 import { useAuthStore } from '@/store/auth/authStore';
 
 SplashScreen.preventAutoHideAsync();

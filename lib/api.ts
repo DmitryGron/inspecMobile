@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+
 import { useAuthStore } from '@/store/auth/authStore';
 
 interface RetryConfig extends InternalAxiosRequestConfig {
@@ -40,10 +41,9 @@ apiClient.interceptors.response.use(
     if (!refreshPromise) {
       refreshPromise = (async () => {
         try {
-          const res = await axios.post(
-            `${process.env.EXPO_PUBLIC_API_URL}/auth/refresh`,
-            { refreshToken }
-          );
+          const res = await axios.post(`${process.env.EXPO_PUBLIC_API_URL}/auth/refresh`, {
+            refreshToken,
+          });
           const { accessToken: newAccess, refreshToken: newRefresh } = res.data;
           await setTokens(newAccess, newRefresh);
         } catch {

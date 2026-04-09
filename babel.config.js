@@ -1,7 +1,13 @@
 module.exports = function (api) {
-  api.cache(true);
+  api.cache.using(() => process.env.NODE_ENV);
+  const isTest = process.env.NODE_ENV === 'test';
   return {
-    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
+    presets: [
+      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
+      // nativewind/babel requires react-native-worklets/plugin (reanimated v4 peer)
+      // Skip in test env to avoid missing module errors in jest
+      ...(!isTest ? ['nativewind/babel'] : []),
+    ],
     plugins: [
       [
         'module-resolver',
@@ -19,7 +25,8 @@ module.exports = function (api) {
           },
         },
       ],
-      'react-native-reanimated/plugin', // MUST be last
+      // react-native-reanimated/plugin is a no-op in test env and can cause issues
+      ...(!isTest ? ['react-native-reanimated/plugin'] : []),
     ],
   };
 };

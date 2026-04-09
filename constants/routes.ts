@@ -17,4 +17,5 @@ export const ROUTES = {
   },
 } as const;
 
-export type AppRoute = typeof ROUTES[keyof typeof ROUTES][keyof typeof ROUTES[keyof typeof ROUTES]];
+export type AppRoute =
+  (typeof ROUTES)[keyof typeof ROUTES][keyof (typeof ROUTES)[keyof typeof ROUTES]];

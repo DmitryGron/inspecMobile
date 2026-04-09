@@ -70,6 +70,12 @@ export const createAuthSlice: StateCreator<
   clearTokens: async () => {
     await SecureStore.deleteItemAsync('accessToken');
     await SecureStore.deleteItemAsync('refreshToken');
-    set({ status: 'unauthenticated', accessToken: null, refreshToken: null, userId: null, role: null });
+    set({
+      status: 'unauthenticated',
+      accessToken: null,
+      refreshToken: null,
+      userId: null,
+      role: null,
+    });
   },
 });

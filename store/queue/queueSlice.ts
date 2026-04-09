@@ -1,4 +1,5 @@
 import { StateCreator } from 'zustand';
+
 import { QueuedMutation } from '@/types/queue';
 
 export interface QueueState {
@@ -39,8 +40,7 @@ export const createQueueSlice: StateCreator<
       ),
     })),
 
-  markDone: (id) =>
-    set((state) => ({ mutations: state.mutations.filter((m) => m.id !== id) })),
+  markDone: (id) => set((state) => ({ mutations: state.mutations.filter((m) => m.id !== id) })),
 
   markFailed: (id, reason) =>
     set((state) => ({
