@@ -35,8 +35,8 @@ export default function ObjectsScreen() {
     try {
       setLoading(true);
       const result = await objectsService.list(PAGE_SIZE, 0);
-      setObjects(result.data);
-      setTotal(result.total);
+      setObjects(result);
+      setTotal(result.length);
     } catch {
       Alert.alert('Error', 'Failed to load objects. Please try again.');
     } finally {
@@ -53,8 +53,8 @@ export default function ObjectsScreen() {
     try {
       setLoadingMore(true);
       const result = await objectsService.list(PAGE_SIZE, objects.length);
-      setObjects((prev) => [...prev, ...result.data]);
-      setTotal(result.total);
+      setObjects((prev) => [...prev, ...result]);
+      setTotal((prev) => prev + result.length);
     } catch {
       Alert.alert('Error', 'Failed to load more objects.');
     } finally {
@@ -88,7 +88,7 @@ export default function ObjectsScreen() {
         const code = (err.response.data as ApiError)?.code;
         if (code === 'INSPECTION_ALREADY_OPEN') {
           try {
-            const { data } = await inspectionsService.list(100, 0);
+            const data = await inspectionsService.list(100, 0);
             const existing = data.find(
               (i) => i.objectId === selectedObject.id && i.status === 'open',
             );

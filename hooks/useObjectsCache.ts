@@ -10,7 +10,7 @@ export function useObjectsCache() {
   useEffect(() => {
     objectsService
       .list(100, 0)
-      .then(({ data }) => {
+      .then((data) => {
         setObjectsMap(new Map(data.map((o) => [o.id, o])));
         setLoading(false);
       })

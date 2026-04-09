@@ -1,12 +1,12 @@
 import { apiClient } from '@/lib/api';
-import type { Inspection, InspectionDetail, ChecklistItem, PaginatedResponse } from '@/types/api';
+import type { Inspection, InspectionDetail, ChecklistItem } from '@/types/api';
 
 export const inspectionsService = {
   async create(body: { objectId: number; scheduledDate: string }): Promise<Inspection> {
     const res = await apiClient.post('/inspections', body);
     return res.data;
   },
-  async list(limit = 20, offset = 0): Promise<PaginatedResponse<Inspection>> {
+  async list(limit = 20, offset = 0): Promise<Inspection[]> {
     const res = await apiClient.get('/inspections', { params: { limit, offset } });
     return res.data;
   },

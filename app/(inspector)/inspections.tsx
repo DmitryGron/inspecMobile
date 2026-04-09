@@ -17,13 +17,13 @@ export default function InspectionsScreen() {
   useFocusEffect(
     useCallback(() => {
       setLoading(true);
-      inspectionsService.list(20, 0).then(({ data, total: t }) => {
+      inspectionsService.list(20, 0).then((data) => {
           const sorted = [...data].sort(
             (a, b) =>
               new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime(),
           );
           setInspections(sorted);
-          setTotal(t);
+          setTotal(data.length);
           setLoading(false);
         })
         .catch(() => setLoading(false));
@@ -33,7 +33,7 @@ export default function InspectionsScreen() {
   const loadMore = useCallback(() => {
     if (loadingMore || inspections.length >= total) return;
     setLoadingMore(true);
-    inspectionsService.list(20, inspections.length).then(({ data }) => {
+    inspectionsService.list(20, inspections.length).then((data) => {
         setInspections((prev) => {
           const all = [...prev, ...data];
           return all.sort(
