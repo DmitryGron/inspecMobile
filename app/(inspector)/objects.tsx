@@ -212,22 +212,19 @@ export default function ObjectsScreen() {
             )}
 
             {showDatePicker && (
-              <View style={{ height: 180, overflow: 'hidden' }}>
-                <DateTimePicker
-                  value={date}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(_event, selectedDate) => {
-                    if (Platform.OS === 'android') {
-                      setShowDatePicker(false);
-                    }
-                    if (selectedDate) {
-                      setDate(selectedDate);
-                    }
-                  }}
-                  style={{ flex: 1 }}
-                />
-              </View>
+              <DateTimePicker
+                value={date}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'inline' : 'default'}
+                onChange={(_event, selectedDate) => {
+                  if (Platform.OS === 'android') {
+                    setShowDatePicker(false);
+                  }
+                  if (selectedDate) {
+                    setDate(selectedDate);
+                  }
+                }}
+              />
             )}
 
             <Pressable
