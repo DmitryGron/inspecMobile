@@ -34,43 +34,54 @@ export interface InspectionObject {
 
 export type InspectionStatus = 'open' | 'closed';
 
+export type ChecklistItemType = 'personal_hygiene' | 'product_expiration' | 'portion_standard';
+
+export type ChecklistRating = 'bad' | 'good' | 'cant_evaluate';
+
 export interface Inspection {
   id: number;
   objectId: number;
-  object: InspectionObject;
-  inspectorId: number;
-  inspector: User;
+  createdBy: number;
   scheduledDate: string;
   status: InspectionStatus;
+  closedAt: string | null;
   penaltyScore: number | null;
-  checklistItems: ChecklistItem[];
+  reopenedBy: number | null;
+  reopenedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export type ChecklistRating = 'bad' | 'good' | 'cant_evaluate';
+export interface InspectionDetail extends Inspection {
+  checklistItems: ChecklistItemWithPhotos[];
+}
 
 export interface ChecklistItem {
   id: number;
   inspectionId: number;
-  name: string;
+  itemType: ChecklistItemType;
   rating: ChecklistRating | null;
   comment: string | null;
-  photos: ChecklistPhoto[];
-  createdAt: string;
+  snapshottedWeight: number | null;
   updatedAt: string;
 }
 
-export interface ChecklistPhoto {
+export interface ChecklistItemWithPhotos extends ChecklistItem {
+  photos: Photo[];
+}
+
+export interface Photo {
   id: number;
-  checklistItemId: number;
   url: string;
-  createdAt: string;
+  uploadedAt: string;
 }
 
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;
-  page: number;
-  pageSize: number;
+}
+
+export interface ApiError {
+  code: string;
+  message: string;
 }

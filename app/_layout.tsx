@@ -34,6 +34,7 @@ export default function RootLayout() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(inspector)" />
       <Stack.Screen name="(admin)" />
+      <Stack.Screen name="inspection/[id]" options={{ headerShown: true, title: 'Inspection' }} />
       <Stack.Screen name="+not-found" />
     </Stack>
   );
