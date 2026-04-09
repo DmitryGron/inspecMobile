@@ -8,8 +8,23 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock('@/services/auth', () => ({
+  authService: {
+    refreshTokens: jest.fn(),
+  },
+}));
+
+import { authService } from '@/services/auth';
+
 // atob polyfill for Node test env
 global.atob = (str: string) => Buffer.from(str, 'base64').toString('binary');
+global.btoa = (str: string) => Buffer.from(str, 'binary').toString('base64');
+
+function makeToken(payload: { sub: number; role: string; exp: number }): string {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const body = btoa(JSON.stringify(payload));
+  return `${header}.${body}.placeholder`;
+}
 
 const MOCK_ACCESS_TOKEN =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQyLCJyb2xlIjoidXNlciIsImV4cCI6OTk5OTk5OTk5OX0.placeholder';
@@ -98,5 +113,87 @@ describe('useAuthStore', () => {
     expect(SecureStore.setItemAsync).not.toHaveBeenCalledWith('refreshToken', expect.anything());
     expect(useAuthStore.getState().accessToken).toBe(NEW_TOKEN);
     expect(useAuthStore.getState().refreshToken).toBe(MOCK_REFRESH_TOKEN);
+  });
+});
+
+describe('initialize() with expiry check', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useAuthStore.setState({
+      status: 'loading',
+      accessToken: null,
+      refreshToken: null,
+      userId: null,
+      role: null,
+    });
+  });
+
+  it('initialize() with non-expired token sets authenticated without refresh call', async () => {
+    const futureToken = makeToken({
+      sub: 42,
+      role: 'user',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    (SecureStore.getItemAsync as jest.Mock)
+      .mockResolvedValueOnce(futureToken)
+      .mockResolvedValueOnce('mock-refresh-token');
+
+    await useAuthStore.getState().initialize();
+
+    expect(authService.refreshTokens).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().status).toBe('authenticated');
+    expect(useAuthStore.getState().userId).toBe(42);
+    expect(useAuthStore.getState().role).toBe('user');
+  });
+
+  it('initialize() with expired token calls refreshTokens and sets new tokens', async () => {
+    const expiredToken = makeToken({
+      sub: 42,
+      role: 'user',
+      exp: Math.floor(Date.now() / 1000) - 60,
+    });
+    const newToken = makeToken({
+      sub: 42,
+      role: 'user',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+
+    (SecureStore.getItemAsync as jest.Mock)
+      .mockResolvedValueOnce(expiredToken)
+      .mockResolvedValueOnce('old-refresh-token');
+
+    (authService.refreshTokens as jest.Mock).mockResolvedValue({
+      accessToken: newToken,
+      refreshToken: 'new-refresh-token',
+    });
+
+    await useAuthStore.getState().initialize();
+
+    expect(authService.refreshTokens).toHaveBeenCalledWith('old-refresh-token');
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith('accessToken', newToken);
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith('refreshToken', 'new-refresh-token');
+    expect(useAuthStore.getState().status).toBe('authenticated');
+    expect(useAuthStore.getState().accessToken).toBe(newToken);
+  });
+
+  it('initialize() with expired token and failed refresh clears tokens', async () => {
+    const expiredToken = makeToken({
+      sub: 42,
+      role: 'user',
+      exp: Math.floor(Date.now() / 1000) - 60,
+    });
+
+    (SecureStore.getItemAsync as jest.Mock)
+      .mockResolvedValueOnce(expiredToken)
+      .mockResolvedValueOnce('old-refresh-token');
+
+    (authService.refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
+
+    await useAuthStore.getState().initialize();
+
+    expect(useAuthStore.getState().status).toBe('unauthenticated');
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('accessToken');
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('refreshToken');
+    expect(useAuthStore.getState().accessToken).toBeNull();
   });
 });
