@@ -12,7 +12,9 @@ An inspector can open an object, start an inspection, fill all checklist items w
 
 ### Validated
 
-(None yet — ship to validate)
+- `InspectionStatus` type is `'scheduled' | 'in_progress' | 'paused' | 'closed'` — legacy `'open'` removed (Validated in Phase 3.1: Mobile Lifecycle States)
+- `InspectionCard` badge renders correct color for all 4 lifecycle states via `statusStyles` Record map (Validated in Phase 3.1: Mobile Lifecycle States)
+- `inspectionsService` exposes `start()`, `pause()`, `resume()`, `close()`, `reopen()` lifecycle methods (Validated in Phase 3.1: Mobile Lifecycle States)
 
 ### Active
 
