@@ -20,7 +20,19 @@ export interface AuthTokens {
   refreshToken: string;
 }
 
-export type ObjectType = 'restaurant' | 'catering';
+export type ObjectType =
+  | 'restaurant'
+  | 'catering'
+  | 'cafe'
+  | 'bistro'
+  | 'bakery'
+  | 'pizzeria'
+  | 'grill'
+  | 'seafood'
+  | 'lounge'
+  | 'bar'
+  | 'pub'
+  | 'food-court';
 
 export interface InspectionObject {
   id: number;
