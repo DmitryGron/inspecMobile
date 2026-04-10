@@ -32,9 +32,9 @@ export default function AdminUsersScreen() {
     setLoading(true);
     usersService
       .list(PAGE_SIZE, 0)
-      .then(({ data, total: count }) => {
+      .then((data) => {
         setUsers(data);
-        setTotal(count);
+        setTotal(data.length);
         setLoading(false);
       })
       .catch(() => {
@@ -50,7 +50,7 @@ export default function AdminUsersScreen() {
     setLoadingMore(true);
     usersService
       .list(PAGE_SIZE, users.length)
-      .then(({ data }) => {
+      .then((data) => {
         setUsers((prev) => [...prev, ...data]);
         setLoadingMore(false);
       })

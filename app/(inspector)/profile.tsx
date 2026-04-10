@@ -1,13 +1,17 @@
+import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
 import { authService } from '@/services/auth';
 import { useAuthStore } from '@/store/auth/authStore';
+import { usersService } from '@/services/users.service';
 
 export default function InspectorProfileScreen() {
-  const { accessToken, refreshToken, clearTokens } = useAuthStore();
+  const { refreshToken, clearTokens } = useAuthStore();
+  const [email, setEmail] = useState('');
 
-  // Decode email from JWT (backend includes email in payload)
-  const email = accessToken ? JSON.parse(atob(accessToken.split('.')[1])).email : '';
+  useEffect(() => {
+    usersService.getProfile().then((user) => setEmail(user.email)).catch(() => {});
+  }, []);
 
   const handleLogout = async () => {
     // Per D-10: immediate logout, no confirmation dialog

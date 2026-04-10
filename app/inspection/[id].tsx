@@ -147,6 +147,16 @@ export default function InspectionDetailScreen() {
     }
   }
 
+  const handleLifecycle = async (action: 'start' | 'pause' | 'resume') => {
+    if (!inspection) return;
+    try {
+      const updated = await inspectionsService[action](inspectionId);
+      setInspection((prev) => (prev ? { ...prev, status: updated.status } : prev));
+    } catch {
+      Alert.alert('Error', `Failed to ${action} inspection.`);
+    }
+  };
+
   if (loading) {
     return (
       <View className="flex-1 bg-gray-50 items-center justify-center">
@@ -164,6 +174,16 @@ export default function InspectionDetailScreen() {
   }
 
   const objectName = objectsMap.get(inspection.objectId)?.name ?? 'Unknown';
+  const isEditable = inspection.status === 'in_progress';
+
+  const statusStyles: Record<string, { bg: string; text: string }> = {
+    scheduled: { bg: 'bg-blue-100', text: 'text-blue-700' },
+    in_progress: { bg: 'bg-green-100', text: 'text-green-700' },
+    paused: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
+    closed: { bg: 'bg-gray-200', text: 'text-gray-600' },
+    open: { bg: 'bg-green-100', text: 'text-green-700' },
+  };
+  const badge = statusStyles[inspection.status] ?? statusStyles.open;
 
   return (
     <ScrollView className="flex-1 bg-gray-50" contentContainerStyle={{ paddingBottom: 32 }}>
@@ -174,21 +194,9 @@ export default function InspectionDetailScreen() {
           Scheduled: {new Date(inspection.scheduledDate).toLocaleDateString()}
         </Text>
         <View className="flex-row items-center mt-2">
-          <View
-            className={
-              inspection.status === 'open'
-                ? 'bg-green-100 rounded-full px-2 py-0.5'
-                : 'bg-gray-200 rounded-full px-2 py-0.5'
-            }
-          >
-            <Text
-              className={
-                inspection.status === 'open'
-                  ? 'text-green-700 text-xs font-medium'
-                  : 'text-gray-600 text-xs font-medium'
-              }
-            >
-              {inspection.status}
+          <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
+            <Text className={`${badge.text} text-xs font-medium`}>
+              {inspection.status.replace('_', ' ')}
             </Text>
           </View>
         </View>
@@ -211,26 +219,53 @@ export default function InspectionDetailScreen() {
           onRatingChange={handleRatingChange}
           onCommentChange={handleCommentChange}
           onPhotosUpdated={handlePhotosUpdated}
-          disabled={inspection.status === 'closed'}
+          disabled={!isEditable}
         />
       ))}
 
-      {/* Close / Reopen Button */}
-      {inspection.status === 'open' ? (
-        <Pressable
-          className="bg-red-600 rounded-lg py-3 mx-4 mt-4 mb-8"
-          onPress={handleClose}
-        >
-          <Text className="text-white text-center font-semibold">Close Inspection</Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          className="bg-blue-600 rounded-lg py-3 mx-4 mt-4 mb-8"
-          onPress={handleReopen}
-        >
-          <Text className="text-white text-center font-semibold">Reopen Inspection</Text>
-        </Pressable>
-      )}
+      {/* Action Buttons */}
+      <View className="mx-4 mt-4 mb-8 gap-3">
+        {inspection.status === 'scheduled' && (
+          <Pressable
+            className="bg-blue-600 rounded-lg py-3"
+            onPress={() => handleLifecycle('start')}
+          >
+            <Text className="text-white text-center font-semibold">Start Inspection</Text>
+          </Pressable>
+        )}
+        {inspection.status === 'in_progress' && (
+          <>
+            <Pressable
+              className="bg-yellow-500 rounded-lg py-3"
+              onPress={() => handleLifecycle('pause')}
+            >
+              <Text className="text-white text-center font-semibold">Pause Inspection</Text>
+            </Pressable>
+            <Pressable
+              className="bg-red-600 rounded-lg py-3"
+              onPress={handleClose}
+            >
+              <Text className="text-white text-center font-semibold">Close Inspection</Text>
+            </Pressable>
+          </>
+        )}
+        {inspection.status === 'paused' && (
+          <Pressable
+            className="bg-blue-600 rounded-lg py-3"
+            onPress={() => handleLifecycle('resume')}
+          >
+            <Text className="text-white text-center font-semibold">Resume Inspection</Text>
+          </Pressable>
+        )}
+        {inspection.status === 'closed' && (
+          <Pressable
+            className="bg-blue-600 rounded-lg py-3"
+            onPress={handleReopen}
+          >
+            <Text className="text-white text-center font-semibold">Reopen Inspection</Text>
+          </Pressable>
+        )}
+      </View>
     </ScrollView>
   );
 }

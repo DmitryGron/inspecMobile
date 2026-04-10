@@ -19,12 +19,12 @@ export default function AdminInspectionsScreen() {
       setLoading(true);
       inspectionsService
         .list(20, 0)
-        .then((data) => {
+        .then(({ data, total: count }) => {
           const sorted = [...data].sort(
             (a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime(),
           );
           setInspections(sorted);
-          setTotal(data.length);
+          setTotal(count);
           setLoading(false);
         })
         .catch(() => setLoading(false));
@@ -36,7 +36,7 @@ export default function AdminInspectionsScreen() {
     setLoadingMore(true);
     inspectionsService
       .list(20, inspections.length)
-      .then((data) => {
+      .then(({ data }) => {
         setInspections((prev) => {
           const all = [...prev, ...data];
           return all.sort(
