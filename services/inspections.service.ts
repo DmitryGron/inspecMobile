@@ -42,16 +42,4 @@ export const inspectionsService = {
     const res = await apiClient.post(`/inspections/${id}/reopen`);
     return res.data;
   },
-  async start(id: number): Promise<Inspection> {
-    const res = await apiClient.post(`/inspections/${id}/start`);
-    return res.data;
-  },
-  async pause(id: number): Promise<Inspection> {
-    const res = await apiClient.post(`/inspections/${id}/pause`);
-    return res.data;
-  },
-  async resume(id: number): Promise<Inspection> {
-    const res = await apiClient.post(`/inspections/${id}/resume`);
-    return res.data;
-  },
 };
