@@ -12,7 +12,7 @@
 - [ ] **Phase 1: Foundation & Infrastructure** — Bootstrapped Expo 52 project with nativewind, EAS, axios, zustand, and test harness all wired and verified
 - [x] **Phase 2: Authentication** — Secure login, token persistence, cold-start restore, silent refresh, and role-aware tab routing (completed 2026-04-09)
 - [x] **Phase 3: Inspector Core Flow** — Complete inspector workflow from object list through checklist item fill, photo capture, and inspection close (completed 2026-04-09)
-- [ ] **Phase 03.1: Mobile Lifecycle States** — Update InspectionCard and type definitions for 4-state inspection lifecycle
+- [x] **Phase 03.1: Mobile Lifecycle States** — Update InspectionCard and type definitions for 4-state inspection lifecycle (completed 2026-04-10)
 - [ ] **Phase 4: Offline Queue** — FIFO mutation queue with NetInfo-triggered drain, localRef remapping, conflict handling, and sync status UI
 - [ ] **Phase 5: Admin Panel** — Admin tab group with all-inspections list, object CRUD, and user CRUD
 
@@ -115,10 +115,10 @@ Plans:
   3. All test fixtures use real API status values (`scheduled`, not `open`); service tests cover `start()`, `pause()`, `resume()` methods
   4. `npx tsc --noEmit` and `npx jest --passWithNoTests` both exit 0
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 03.1-01-PLAN.md — Type cleanup, InspectionCard badge update, test extensions for lifecycle service methods and badge rendering
+- [x] 03.1-01-PLAN.md — Type cleanup, InspectionCard badge update, test extensions for lifecycle service methods and badge rendering
 
 ### Phase 4: Offline Queue
 
