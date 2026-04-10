@@ -44,7 +44,7 @@ export interface InspectionObject {
   updatedAt: string;
 }
 
-export type InspectionStatus = 'open' | 'closed';
+export type InspectionStatus = 'scheduled' | 'in_progress' | 'paused' | 'closed';
 
 export type ChecklistItemType = 'personal_hygiene' | 'product_expiration' | 'portion_standard';
 
