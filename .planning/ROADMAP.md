@@ -3,7 +3,7 @@
 **Milestone:** v1
 **Created:** 2026-04-09
 **Granularity:** Standard
-**Coverage:** 31/31 v1 requirements mapped
+**Coverage:** 34/34 v1 requirements mapped
 
 ---
 
@@ -12,6 +12,7 @@
 - [ ] **Phase 1: Foundation & Infrastructure** — Bootstrapped Expo 52 project with nativewind, EAS, axios, zustand, and test harness all wired and verified
 - [x] **Phase 2: Authentication** — Secure login, token persistence, cold-start restore, silent refresh, and role-aware tab routing (completed 2026-04-09)
 - [x] **Phase 3: Inspector Core Flow** — Complete inspector workflow from object list through checklist item fill, photo capture, and inspection close (completed 2026-04-09)
+- [ ] **Phase 03.1: Mobile Lifecycle States** — Update InspectionCard and type definitions for 4-state inspection lifecycle
 - [ ] **Phase 4: Offline Queue** — FIFO mutation queue with NetInfo-triggered drain, localRef remapping, conflict handling, and sync status UI
 - [ ] **Phase 5: Admin Panel** — Admin tab group with all-inspections list, object CRUD, and user CRUD
 
@@ -100,6 +101,25 @@ Plans:
 
 ---
 
+### Phase 03.1: Mobile Lifecycle States (INSERTED)
+
+**Goal:** Update InspectionCard badge rendering and InspectionStatus type to reflect the backend's 4-state inspection lifecycle (scheduled/in_progress/paused/closed), removing the dead legacy 'open' value and adding test coverage for lifecycle service methods.
+
+**Requirements**: LIFE-01, LIFE-02, LIFE-03
+
+**Depends on:** Phase 3
+
+**Success Criteria** (what must be TRUE):
+  1. `InspectionStatus` type in `types/api.ts` is a 4-member union: `scheduled | in_progress | paused | closed` — the legacy `'open'` value is removed
+  2. InspectionCard renders distinct colored badges for all 4 states using the same `statusStyles` map pattern established in the detail screen
+  3. All test fixtures use real API status values (`scheduled`, not `open`); service tests cover `start()`, `pause()`, `resume()` methods
+  4. `npx tsc --noEmit` and `npx jest --passWithNoTests` both exit 0
+
+**Plans:** 1 plan
+
+Plans:
+- [ ] 03.1-01-PLAN.md — Type cleanup, InspectionCard badge update, test extensions for lifecycle service methods and badge rendering
+
 ### Phase 4: Offline Queue
 
 **Goal**: Every mutation an inspector makes while offline — creating an inspection, rating or commenting on checklist items, and uploading photos — is queued locally, survives an app restart, replays in correct FIFO order when connectivity returns (with `CREATE_INSPECTION` resolving before dependent `UPDATE_CHECKLIST_ITEM` and `UPLOAD_PHOTO` entries via `localRef` remapping), and the queue state is communicated clearly through a sync status banner.
@@ -146,6 +166,7 @@ Plans:
 | 1. Foundation & Infrastructure | 4/4 | Complete | 2026-04-09 |
 | 2. Authentication | 3/3 | Complete   | 2026-04-09 |
 | 3. Inspector Core Flow | 4/4 | Complete   | 2026-04-09 |
+| 3.1 Mobile Lifecycle States | 0/1 | Not started | - |
 | 4. Offline Queue | 0/? | Not started | - |
 | 5. Admin Panel | 0/? | Not started | - |
 
@@ -175,6 +196,9 @@ Plans:
 | INSP-06 | Phase 3 |
 | INSP-07 | Phase 3 |
 | INSP-08 | Phase 3 |
+| LIFE-01 | Phase 03.1 |
+| LIFE-02 | Phase 03.1 |
+| LIFE-03 | Phase 03.1 |
 | OFFQ-01 | Phase 4 |
 | OFFQ-02 | Phase 4 |
 | OFFQ-03 | Phase 4 |
@@ -187,7 +211,7 @@ Plans:
 | ADMN-03 | Phase 5 |
 | ADMN-04 | Phase 5 |
 
-**Total mapped:** 31/31 — no orphans
+**Total mapped:** 34/34 — no orphans
 
 ---
 
@@ -214,4 +238,4 @@ These decisions are locked and must not be revisited during plan execution:
 
 ---
 *Roadmap created: 2026-04-09*
-*Last updated: 2026-04-09 — Phase 3 planned (4 plans across 3 waves)*
+*Last updated: 2026-04-10 — Phase 03.1 planned (1 plan, 1 wave)*
