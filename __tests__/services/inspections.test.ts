@@ -21,7 +21,7 @@ describe('inspectionsService', () => {
   describe('create()', () => {
     it('calls apiClient.post with correct endpoint and body', async () => {
       const body = { objectId: 1, scheduledDate: '2026-04-09T00:00:00.000Z' };
-      const mockInspection = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '2026-04-09T00:00:00.000Z', status: 'open', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
+      const mockInspection = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '2026-04-09T00:00:00.000Z', status: 'scheduled', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
       mockPost.mockResolvedValue({ data: mockInspection });
 
       const result = await inspectionsService.create(body);
@@ -45,7 +45,7 @@ describe('inspectionsService', () => {
 
   describe('getById()', () => {
     it('calls apiClient.get with correct inspection id', async () => {
-      const mockDetail = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', status: 'open', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '', checklistItems: [] };
+      const mockDetail = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', status: 'scheduled', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '', checklistItems: [] };
       mockGet.mockResolvedValue({ data: mockDetail });
 
       const result = await inspectionsService.getById(1);
@@ -81,12 +81,51 @@ describe('inspectionsService', () => {
 
   describe('reopen()', () => {
     it('calls apiClient.post with correct reopen endpoint', async () => {
-      const mockInspection = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', status: 'open', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
+      const mockInspection = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', status: 'scheduled', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
       mockPost.mockResolvedValue({ data: mockInspection });
 
       const result = await inspectionsService.reopen(1);
 
       expect(mockPost).toHaveBeenCalledWith('/inspections/1/reopen');
+      expect(result).toEqual(mockInspection);
+    });
+  });
+
+  describe('start()', () => {
+    it('calls apiClient.post with correct start endpoint', async () => {
+      const baseFixture = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
+      const mockInspection = { ...baseFixture, status: 'in_progress' };
+      mockPost.mockResolvedValue({ data: mockInspection });
+
+      const result = await inspectionsService.start(1);
+
+      expect(mockPost).toHaveBeenCalledWith('/inspections/1/start');
+      expect(result).toEqual(mockInspection);
+    });
+  });
+
+  describe('pause()', () => {
+    it('calls apiClient.post with correct pause endpoint', async () => {
+      const baseFixture = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
+      const mockInspection = { ...baseFixture, status: 'paused' };
+      mockPost.mockResolvedValue({ data: mockInspection });
+
+      const result = await inspectionsService.pause(1);
+
+      expect(mockPost).toHaveBeenCalledWith('/inspections/1/pause');
+      expect(result).toEqual(mockInspection);
+    });
+  });
+
+  describe('resume()', () => {
+    it('calls apiClient.post with correct resume endpoint', async () => {
+      const baseFixture = { id: 1, objectId: 1, createdBy: 2, scheduledDate: '', closedAt: null, penaltyScore: null, reopenedBy: null, reopenedAt: null, createdAt: '', updatedAt: '' };
+      const mockInspection = { ...baseFixture, status: 'in_progress' };
+      mockPost.mockResolvedValue({ data: mockInspection });
+
+      const result = await inspectionsService.resume(1);
+
+      expect(mockPost).toHaveBeenCalledWith('/inspections/1/resume');
       expect(result).toEqual(mockInspection);
     });
   });
