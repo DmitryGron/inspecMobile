@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 
 import { authService } from '@/services/auth';
 import { usersService } from '@/services/users.service';
@@ -31,31 +31,31 @@ export default function InspectorProfileScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white px-6 pt-16">
-      <Text className="text-2xl font-bold text-slate-800 mb-8">Profile</Text>
+    <View className="flex-1 bg-gray-50 px-6 pt-16">
+      <Text className="text-2xl font-bold text-gray-900 mb-8">Profile</Text>
 
       {name ? (
-        <View className="bg-slate-50 rounded-xl p-4 mb-4">
-          <Text className="text-sm text-slate-500 mb-1">Name</Text>
-          <Text className="text-base text-slate-800">{name}</Text>
+        <View className="bg-gray-100 rounded-xl p-4 mb-4">
+          <Text className="text-sm text-gray-500 mb-1">Name</Text>
+          <Text className="text-base text-gray-900">{name}</Text>
         </View>
       ) : null}
-      <View className="bg-slate-50 rounded-xl p-4 mb-4">
-        <Text className="text-sm text-slate-500 mb-1">Email</Text>
-        <Text className="text-base text-slate-800">{email}</Text>
+      <View className="bg-gray-100 rounded-xl p-4 mb-4">
+        <Text className="text-sm text-gray-500 mb-1">Email</Text>
+        <Text className="text-base text-gray-900">{email}</Text>
       </View>
 
-      <View className="bg-slate-50 rounded-xl p-4 mb-8">
-        <Text className="text-sm text-slate-500 mb-1">Role</Text>
-        <Text className="text-base text-slate-800">{role === 'admin' ? 'Admin' : 'Inspector'}</Text>
+      <View className="bg-gray-100 rounded-xl p-4 mb-8">
+        <Text className="text-sm text-gray-500 mb-1">Role</Text>
+        <Text className="text-base text-gray-900">{role === 'admin' ? 'Admin' : 'Inspector'}</Text>
       </View>
 
-      <TouchableOpacity
-        className="w-full bg-red-500 rounded-lg py-3 items-center"
+      <Pressable
+        className="w-full bg-red-600 rounded-xl py-3 items-center"
         onPress={handleLogout}
       >
         <Text className="text-white text-base font-semibold">Logout</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }
