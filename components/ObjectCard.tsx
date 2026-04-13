@@ -1,4 +1,5 @@
 import { Pressable, View, Text } from 'react-native';
+
 import type { InspectionObject } from '@/types/api';
 
 interface ObjectCardProps {
@@ -10,6 +11,7 @@ export default function ObjectCard({ object, onPress }: ObjectCardProps) {
   return (
     <Pressable
       className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
+      style={{ borderLeftWidth: 4, borderLeftColor: '#2563eb' }}
       onPress={() => onPress(object)}
     >
       <Text className="text-lg font-semibold text-gray-900">{object.name}</Text>

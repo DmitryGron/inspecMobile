@@ -1,52 +1,90 @@
+import { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
-import type { ChecklistItemWithPhotos, ChecklistRating, ChecklistItemType, Photo } from '@/types/api';
-import RatingSegmentedButton from '@/components/RatingSegmentedButton';
+
 import PhotoRow from '@/components/PhotoRow';
+import RatingSegmentedButton from '@/components/RatingSegmentedButton';
+import type {
+  ChecklistItemWithPhotos,
+  ChecklistRating,
+  ChecklistItemType,
+  Photo,
+} from '@/types/api';
 
 interface ChecklistItemCardProps {
   item: ChecklistItemWithPhotos;
   inspectionId: number;
+  localInspectionRef?: string | null;
   onRatingChange: (itemId: number, rating: ChecklistRating) => void;
   onCommentChange: (itemId: number, comment: string) => void;
   onPhotosUpdated: (itemId: number, photos: Photo[]) => void;
   disabled?: boolean;
 }
 
-const ITEM_TYPE_LABELS: Record<ChecklistItemType, string> = {
+const ITEM_TYPE_LABELS: Record<string, string> = {
   personal_hygiene: 'Personal Hygiene',
   product_expiration: 'Product Expiration Date',
   portion_standard: 'Portion Standard',
 };
 
+function formatItemTypeLabel(itemType: ChecklistItemType): string {
+  return (
+    ITEM_TYPE_LABELS[itemType] ??
+    itemType.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  );
+}
+
+const COMMENT_MAX = 2000;
+
 export default function ChecklistItemCard({
   item,
   inspectionId,
+  localInspectionRef,
   onRatingChange,
   onCommentChange,
   onPhotosUpdated,
   disabled = false,
 }: ChecklistItemCardProps) {
+  const [commentLength, setCommentLength] = useState(item.comment?.length ?? 0);
+
   return (
-    <View className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100">
+    <View
+      className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
+      style={{ borderLeftWidth: 4, borderLeftColor: '#3b82f6' }}
+    >
       <Text className="text-base font-semibold text-gray-900 mb-3">
-        {ITEM_TYPE_LABELS[item.itemType]}
+        {formatItemTypeLabel(item.itemType)}
       </Text>
       <RatingSegmentedButton
         value={item.rating}
         onChange={(r) => onRatingChange(item.id, r)}
         disabled={disabled}
       />
-      <TextInput
-        className="border border-gray-300 rounded-lg p-3 mt-3 text-gray-900"
-        placeholder="Add comment..."
-        defaultValue={item.comment ?? ''}
-        onEndEditing={(e) => onCommentChange(item.id, e.nativeEvent.text)}
-        multiline
-        editable={!disabled}
-      />
+      {disabled ? (
+        <Text className="border border-gray-200 rounded-lg p-3 mt-3 text-gray-700 bg-gray-50 min-h-[44px]">
+          {item.comment ?? ''}
+        </Text>
+      ) : (
+        <>
+          <TextInput
+            className="border border-gray-300 rounded-lg p-3 mt-3 text-gray-900"
+            placeholder="Add comment..."
+            defaultValue={item.comment ?? ''}
+            onChangeText={(text) => setCommentLength(text.length)}
+            onEndEditing={(e) => onCommentChange(item.id, e.nativeEvent.text)}
+            multiline
+            maxLength={COMMENT_MAX}
+          />
+          <Text
+            className={`text-xs mt-1 text-right ${commentLength >= COMMENT_MAX ? 'text-red-500' : 'text-gray-400'}`}
+          >
+            {commentLength}/{COMMENT_MAX}
+          </Text>
+        </>
+      )}
       <PhotoRow
         photos={item.photos}
         inspectionId={inspectionId}
+        localInspectionRef={localInspectionRef}
         itemId={item.id}
         onPhotosUpdated={(newPhotos) => onPhotosUpdated(item.id, newPhotos)}
         disabled={disabled}

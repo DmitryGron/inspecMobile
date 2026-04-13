@@ -2,15 +2,22 @@ import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
 import { authService } from '@/services/auth';
-import { useAuthStore } from '@/store/auth/authStore';
 import { usersService } from '@/services/users.service';
+import { useAuthStore } from '@/store/auth/authStore';
 
 export default function InspectorProfileScreen() {
-  const { refreshToken, clearTokens } = useAuthStore();
+  const { refreshToken, clearTokens, role } = useAuthStore();
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
 
   useEffect(() => {
-    usersService.getProfile().then((user) => setEmail(user.email)).catch(() => {});
+    usersService
+      .getProfile()
+      .then((user) => {
+        setEmail(user.email);
+        setName(user.name ?? '');
+      })
+      .catch(() => {});
   }, []);
 
   const handleLogout = async () => {
@@ -27,6 +34,12 @@ export default function InspectorProfileScreen() {
     <View className="flex-1 bg-white px-6 pt-16">
       <Text className="text-2xl font-bold text-slate-800 mb-8">Profile</Text>
 
+      {name ? (
+        <View className="bg-slate-50 rounded-xl p-4 mb-4">
+          <Text className="text-sm text-slate-500 mb-1">Name</Text>
+          <Text className="text-base text-slate-800">{name}</Text>
+        </View>
+      ) : null}
       <View className="bg-slate-50 rounded-xl p-4 mb-4">
         <Text className="text-sm text-slate-500 mb-1">Email</Text>
         <Text className="text-base text-slate-800">{email}</Text>
@@ -34,7 +47,7 @@ export default function InspectorProfileScreen() {
 
       <View className="bg-slate-50 rounded-xl p-4 mb-8">
         <Text className="text-sm text-slate-500 mb-1">Role</Text>
-        <Text className="text-base text-slate-800">Inspector</Text>
+        <Text className="text-base text-slate-800">{role === 'admin' ? 'Admin' : 'Inspector'}</Text>
       </View>
 
       <TouchableOpacity

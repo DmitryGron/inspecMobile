@@ -1,3 +1,6 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import axios from 'axios';
+import { router } from 'expo-router';
 import { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -9,20 +12,23 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  RefreshControl,
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import axios from 'axios';
-import { router } from 'expo-router';
-import { objectsService } from '@/services/objects.service';
-import { inspectionsService } from '@/services/inspections.service';
+
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import ObjectCard from '@/components/ObjectCard';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
+import { inspectionsService } from '@/services/inspections.service';
+import { objectsService } from '@/services/objects.service';
+import { useQueueStore } from '@/store';
 import type { InspectionObject, ApiError } from '@/types/api';
 
 const PAGE_SIZE = 20;
 
 export default function ObjectsScreen() {
   const [objects, setObjects] = useState<InspectionObject[]>([]);
-  const [total, setTotal] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -30,13 +36,16 @@ export default function ObjectsScreen() {
   const [date, setDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const { isOnline } = useNetworkStatus();
+  const enqueue = useQueueStore((s) => s.enqueue);
 
   const fetchObjects = useCallback(async () => {
     try {
       setLoading(true);
       const result = await objectsService.list(PAGE_SIZE, 0);
       setObjects(result);
-      setTotal(result.length);
+      setHasMore(result.length >= PAGE_SIZE);
     } catch {
       Alert.alert('Error', 'Failed to load objects. Please try again.');
     } finally {
@@ -48,23 +57,34 @@ export default function ObjectsScreen() {
     fetchObjects();
   }, [fetchObjects]);
 
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const result = await objectsService.list(PAGE_SIZE, 0);
+      setObjects(result);
+      setHasMore(result.length >= PAGE_SIZE);
+    } catch {
+      Alert.alert('Error', 'Failed to refresh objects.');
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
   const loadMore = useCallback(async () => {
-    if (loadingMore || objects.length >= total) return;
+    if (loadingMore || !hasMore) return;
     try {
       setLoadingMore(true);
       const result = await objectsService.list(PAGE_SIZE, objects.length);
       setObjects((prev) => [...prev, ...result]);
-      setTotal((prev) => prev + result.length);
+      setHasMore(result.length >= PAGE_SIZE);
     } catch {
       Alert.alert('Error', 'Failed to load more objects.');
     } finally {
       setLoadingMore(false);
     }
-  }, [loadingMore, objects.length, total]);
+  }, [loadingMore, hasMore, objects.length]);
 
-  const filtered = objects.filter((o) =>
-    o.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = objects.filter((o) => o.name.toLowerCase().includes(search.toLowerCase()));
 
   function handleObjectPress(object: InspectionObject) {
     setSelectedObject(object);
@@ -74,6 +94,20 @@ export default function ObjectsScreen() {
 
   async function handleCreateInspection() {
     if (!selectedObject) return;
+
+    if (!isOnline) {
+      const localRef = Date.now().toString(36) + Math.random().toString(36).slice(2);
+      enqueue({
+        id: localRef,
+        type: 'CREATE_INSPECTION',
+        payload: { objectId: selectedObject.id, scheduledDate: date.toISOString(), localRef },
+      });
+      setSelectedObject(null);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      router.push(`/inspection/${localRef}` as any);
+      return;
+    }
+
     setCreating(true);
     try {
       const inspection = await inspectionsService.create({
@@ -88,44 +122,36 @@ export default function ObjectsScreen() {
         const code = (err.response.data as ApiError)?.code;
         if (code === 'INSPECTION_ALREADY_OPEN') {
           try {
-            const data = await inspectionsService.list(100, 0);
+            const { data } = await inspectionsService.list(100, 0);
             const existing = data.find(
-              (i) => i.objectId === selectedObject.id && i.status === 'open',
+              (i) => i.objectId === selectedObject.id && i.status !== 'closed'
             );
-            Alert.alert(
-              'Inspection Already Open',
-              'This object already has an open inspection.',
-              [
-                { text: 'Cancel', style: 'cancel' },
-                ...(existing
-                  ? [
-                      {
-                        text: 'View Inspection',
-                        onPress: () => {
-                          setSelectedObject(null);
-                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                          router.push(`/inspection/${existing.id}` as any);
-                        },
+            Alert.alert('Inspection Already Open', 'This object already has an open inspection.', [
+              { text: 'Cancel', style: 'cancel' },
+              ...(existing
+                ? [
+                    {
+                      text: 'View Inspection',
+                      onPress: () => {
+                        setSelectedObject(null);
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        router.push(`/inspection/${existing.id}` as any);
                       },
-                    ]
-                  : []),
-              ],
-            );
+                    },
+                  ]
+                : []),
+            ]);
           } catch {
-            Alert.alert(
-              'Inspection Already Open',
-              'This object already has an open inspection.',
-            );
+            Alert.alert('Inspection Already Open', 'This object already has an open inspection.');
           }
+        } else if (code === 'OBJECT_NOT_FOUND') {
+          Alert.alert('Object Not Found', 'This object no longer exists.');
         } else if (code === 'OBJECT_INACTIVE') {
-          Alert.alert(
-            'Object Inactive',
-            'Cannot create inspection for an inactive object.',
-          );
+          Alert.alert('Object Inactive', 'Cannot create inspection for an inactive object.');
         } else {
           Alert.alert(
             'Error',
-            (err.response.data as ApiError)?.message ?? 'Failed to create inspection.',
+            (err.response.data as ApiError)?.message ?? 'Failed to create inspection.'
           );
         }
       } else {
@@ -159,16 +185,16 @@ export default function ObjectsScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <ObjectCard object={item} onPress={handleObjectPress} />
-        )}
+        renderItem={({ item }) => <ObjectCard object={item} onPress={handleObjectPress} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={
           !loading ? (
             <View className="items-center mt-16">
-              <Text className="text-gray-500 text-base">No objects found</Text>
+              <Ionicons name="business-outline" size={48} color="#d1d5db" />
+              <Text className="text-gray-500 text-base mt-3">No objects found</Text>
             </View>
           ) : null
         }
@@ -189,42 +215,37 @@ export default function ObjectsScreen() {
       >
         <View className="flex-1 justify-end bg-black/50">
           <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-            <Text className="text-xl font-bold text-gray-900 mb-1">
-              Create Inspection
-            </Text>
-            <Text className="text-base text-gray-600 mb-6">
-              {selectedObject?.name}
-            </Text>
+            <Text className="text-xl font-bold text-gray-900 mb-1">Create Inspection</Text>
+            <Text className="text-base text-gray-600 mb-6">{selectedObject?.name}</Text>
 
-            <Text className="text-sm font-medium text-gray-700 mb-2">
-              Inspection Date
-            </Text>
+            <Text className="text-sm font-medium text-gray-700 mb-2">Inspection Date</Text>
 
             {Platform.OS === 'android' && !showDatePicker && (
               <Pressable
                 className="bg-gray-100 rounded-lg px-4 py-3 mb-4"
                 onPress={() => setShowDatePicker(true)}
               >
-                <Text className="text-gray-800">
-                  {date.toLocaleDateString()}
-                </Text>
+                <Text className="text-gray-800">{date.toLocaleDateString()}</Text>
               </Pressable>
             )}
 
-            <DateTimePicker
-              value={date}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'compact' : 'default'}
-              onChange={(_event, selectedDate) => {
-                if (Platform.OS === 'android') {
-                  setShowDatePicker(false);
-                }
-                if (selectedDate) {
-                  setDate(selectedDate);
-                }
-              }}
-              style={{ alignSelf: 'flex-start', marginBottom: 8 }}
-            />
+            {(Platform.OS === 'ios' || showDatePicker) && (
+              <DateTimePicker
+                value={date}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'compact' : 'default'}
+                minimumDate={new Date()}
+                onChange={(_event, selectedDate) => {
+                  if (Platform.OS === 'android') {
+                    setShowDatePicker(false);
+                  }
+                  if (selectedDate) {
+                    setDate(selectedDate);
+                  }
+                }}
+                style={{ alignSelf: 'flex-start', marginBottom: 8 }}
+              />
+            )}
 
             <Pressable
               className="bg-blue-600 rounded-lg py-4 items-center mt-4"
@@ -234,16 +255,11 @@ export default function ObjectsScreen() {
               {creating ? (
                 <ActivityIndicator color="#ffffff" />
               ) : (
-                <Text className="text-white font-semibold text-base">
-                  Create Inspection
-                </Text>
+                <Text className="text-white font-semibold text-base">Create Inspection</Text>
               )}
             </Pressable>
 
-            <Pressable
-              className="py-3 items-center mt-2"
-              onPress={() => setSelectedObject(null)}
-            >
+            <Pressable className="py-3 items-center mt-2" onPress={() => setSelectedObject(null)}>
               <Text className="text-gray-500">Cancel</Text>
             </Pressable>
           </View>

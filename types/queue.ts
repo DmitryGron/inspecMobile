@@ -5,7 +5,10 @@ export type MutationType =
   | 'UPDATE_CHECKLIST_ITEM'
   | 'UPLOAD_PHOTO'
   | 'CLOSE_INSPECTION'
-  | 'REOPEN_INSPECTION';
+  | 'REOPEN_INSPECTION'
+  | 'START_INSPECTION'
+  | 'PAUSE_INSPECTION'
+  | 'RESUME_INSPECTION';
 
 export interface QueuedMutation {
   id: string; // uuid — for deduplication and AsyncStorage key
@@ -28,8 +31,8 @@ export type UpdateChecklistItemPayload = {
   inspectionId: number | null;
   localInspectionRef: string | null;
   itemId: number;
-  rating: 'bad' | 'good' | 'cant_evaluate';
-  comment?: string;
+  rating?: 'bad' | 'good' | 'cant_evaluate';
+  comment?: string | null;
 };
 
 export type UploadPhotoPayload = {
@@ -40,5 +43,21 @@ export type UploadPhotoPayload = {
 };
 
 export type CloseInspectionPayload = {
+  inspectionId: number;
+};
+
+export type ReopenInspectionPayload = {
+  inspectionId: number;
+};
+
+export type StartInspectionPayload = {
+  inspectionId: number;
+};
+
+export type PauseInspectionPayload = {
+  inspectionId: number;
+};
+
+export type ResumeInspectionPayload = {
   inspectionId: number;
 };

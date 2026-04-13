@@ -1,0 +1,296 @@
+import { useFocusEffect } from 'expo-router';
+import { useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  Alert,
+  TextInput,
+  Pressable,
+  ScrollView,
+  Modal,
+  Switch,
+} from 'react-native';
+
+import { penaltyConfigService } from '@/services/penalty-config.service';
+import type { PenaltyConfig } from '@/types/api';
+
+function formatLabel(name: string): string {
+  return name.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export default function PenaltyConfigScreen() {
+  const [configs, setConfigs] = useState<PenaltyConfig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<Record<string, boolean>>({});
+
+  // Add modal state
+  const [showAdd, setShowAdd] = useState(false);
+  const [newItemType, setNewItemType] = useState('');
+  const [newWeight, setNewWeight] = useState('');
+  const [addSaving, setAddSaving] = useState(false);
+
+  const fetchConfigs = useCallback(() => {
+    setLoading(true);
+    penaltyConfigService
+      .list()
+      .then((data) => {
+        setConfigs(data);
+        const initial: Record<string, string> = {};
+        data.forEach((c) => {
+          initial[c.itemType] = String(c.weight);
+        });
+        setDrafts(initial);
+        setLoading(false);
+      })
+      .catch(() => {
+        Alert.alert('Error', 'Failed to load penalty config.');
+        setLoading(false);
+      });
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchConfigs();
+    }, [fetchConfigs])
+  );
+
+  const handleSaveWeight = async (itemType: string) => {
+    const raw = drafts[itemType];
+    const value = parseInt(raw, 10);
+    if (isNaN(value) || value < 0 || value > 100) {
+      Alert.alert('Validation', 'Weight must be an integer between 0 and 100.');
+      return;
+    }
+    setSaving((prev) => ({ ...prev, [itemType]: true }));
+    try {
+      const updated = await penaltyConfigService.update(itemType, { weight: value });
+      setConfigs((prev) => prev.map((c) => (c.itemType === itemType ? updated : c)));
+    } catch {
+      Alert.alert('Error', 'Failed to save weight.');
+    } finally {
+      setSaving((prev) => ({ ...prev, [itemType]: false }));
+    }
+  };
+
+  const handleToggleActive = async (config: PenaltyConfig) => {
+    try {
+      const updated = await penaltyConfigService.update(config.itemType, {
+        isActive: !config.isActive,
+      });
+      setConfigs((prev) => prev.map((c) => (c.itemType === config.itemType ? updated : c)));
+    } catch {
+      Alert.alert('Error', 'Failed to update status.');
+    }
+  };
+
+  const handleCreate = async () => {
+    const name = newItemType.trim().toLowerCase();
+    if (!name || !/^[a-z0-9_]+$/.test(name)) {
+      Alert.alert('Validation', 'Type name must be lowercase letters, digits, or underscores.');
+      return;
+    }
+    const value = parseInt(newWeight, 10);
+    if (isNaN(value) || value < 0 || value > 100) {
+      Alert.alert('Validation', 'Weight must be an integer between 0 and 100.');
+      return;
+    }
+    setAddSaving(true);
+    try {
+      const created = await penaltyConfigService.create(name, value);
+      setConfigs((prev) => [...prev, created].sort((a, b) => a.itemType.localeCompare(b.itemType)));
+      setDrafts((prev) => ({ ...prev, [created.itemType]: String(created.weight) }));
+      setShowAdd(false);
+      setNewItemType('');
+      setNewWeight('');
+    } catch {
+      Alert.alert('Error', 'Failed to create penalty config. The item type may already exist.');
+    } finally {
+      setAddSaving(false);
+    }
+  };
+
+  const handleDelete = (itemType: string) => {
+    Alert.alert('Delete Config', `Delete penalty config for "${formatLabel(itemType)}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await penaltyConfigService.remove(itemType);
+            setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
+            setDrafts((prev) => {
+              const next = { ...prev };
+              delete next[itemType];
+              return next;
+            });
+          } catch {
+            Alert.alert('Error', 'Failed to delete penalty config.');
+          }
+        },
+      },
+    ]);
+  };
+
+  if (loading) {
+    return (
+      <View className="flex-1 bg-gray-50 items-center justify-center">
+        <ActivityIndicator size="large" color="#2563eb" />
+      </View>
+    );
+  }
+
+  return (
+    <View className="flex-1 bg-gray-50">
+      <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
+        <Text className="flex-1 text-sm text-gray-500">
+          {configs.length} item{configs.length !== 1 ? 's' : ''}
+        </Text>
+        <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowAdd(true)}>
+          <Text className="text-white font-semibold">+ Add</Text>
+        </Pressable>
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 16 }}>
+        <Text className="text-sm text-gray-500 mb-6">
+          Each item type has a penalty weight (0–100). A "bad" rating deducts that weight from the
+          inspection score. Active types are added to new inspections automatically.
+        </Text>
+
+        {configs.map((config) => {
+          const label = formatLabel(config.itemType);
+          const isSaving = saving[config.itemType] ?? false;
+          const draft = drafts[config.itemType] ?? '';
+          const isDirty = draft !== String(config.weight);
+
+          return (
+            <View
+              key={config.itemType}
+              className="bg-white rounded-xl p-4 mb-4 border border-gray-100 shadow-sm"
+            >
+              <View className="flex-row items-start justify-between mb-1">
+                <View className="flex-1 mr-2">
+                  <Text className="text-base font-semibold text-gray-900">{label}</Text>
+                  <Text className="text-xs text-gray-400 font-mono">{config.itemType}</Text>
+                </View>
+                <Pressable
+                  className="bg-red-50 rounded px-2 py-1"
+                  onPress={() => handleDelete(config.itemType)}
+                >
+                  <Text className="text-xs text-red-600">Delete</Text>
+                </Pressable>
+              </View>
+
+              <View className="flex-row items-center justify-between mt-3">
+                <View className="flex-row items-center gap-2">
+                  <Text className="text-xs text-gray-500">
+                    {config.isActive ? 'Active' : 'Inactive'}
+                  </Text>
+                  <Switch
+                    value={config.isActive}
+                    onValueChange={() => handleToggleActive(config)}
+                    trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                    thumbColor={config.isActive ? '#2563eb' : '#9ca3af'}
+                  />
+                </View>
+
+                <View className="flex-row items-center gap-3">
+                  <TextInput
+                    className="w-16 bg-gray-100 rounded-lg px-3 py-2 text-gray-900 text-base text-center"
+                    keyboardType="number-pad"
+                    value={draft}
+                    onChangeText={(text) =>
+                      setDrafts((prev) => ({ ...prev, [config.itemType]: text }))
+                    }
+                    maxLength={3}
+                    placeholder="0"
+                    placeholderTextColor="#9ca3af"
+                  />
+                  <Text className="text-gray-500 text-sm">/ 100</Text>
+                  <Pressable
+                    className={`rounded-lg px-4 py-2 items-center ${isDirty ? 'bg-blue-600' : 'bg-gray-300'}`}
+                    onPress={() => handleSaveWeight(config.itemType)}
+                    disabled={!isDirty || isSaving}
+                  >
+                    {isSaving ? (
+                      <ActivityIndicator color="#ffffff" size="small" />
+                    ) : (
+                      <Text
+                        className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
+                      >
+                        Save
+                      </Text>
+                    )}
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          );
+        })}
+
+        {configs.length === 0 && (
+          <View className="items-center mt-16">
+            <Text className="text-gray-500 text-base">No checklist item types defined</Text>
+          </View>
+        )}
+      </ScrollView>
+
+      <Modal
+        visible={showAdd}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowAdd(false)}
+      >
+        <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowAdd(false)}>
+          <Pressable onPress={() => {}}>
+            <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
+              <Text className="text-xl font-bold text-gray-900 mb-6">New Checklist Item Type</Text>
+
+              <Text className="text-sm font-medium text-gray-700 mb-1">Type Name</Text>
+              <TextInput
+                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
+                placeholder="e.g. temperature_check"
+                placeholderTextColor="#9ca3af"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={newItemType}
+                onChangeText={setNewItemType}
+              />
+              <Text className="text-xs text-gray-400 mb-4">
+                Lowercase letters, digits, and underscores only
+              </Text>
+
+              <Text className="text-sm font-medium text-gray-700 mb-1">Weight (0–100)</Text>
+              <TextInput
+                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
+                keyboardType="number-pad"
+                value={newWeight}
+                onChangeText={setNewWeight}
+                maxLength={3}
+                placeholder="e.g. 20"
+                placeholderTextColor="#9ca3af"
+              />
+
+              <Pressable
+                className="bg-blue-600 rounded-lg py-4 items-center"
+                onPress={handleCreate}
+                disabled={addSaving}
+              >
+                {addSaving ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text className="text-white font-semibold text-base">Create</Text>
+                )}
+              </Pressable>
+              <Pressable className="py-3 items-center mt-2" onPress={() => setShowAdd(false)}>
+                <Text className="text-gray-500">Cancel</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}

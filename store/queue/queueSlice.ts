@@ -14,6 +14,7 @@ export interface QueueActions {
   markFailed: (id: string, reason: string) => void;
   setSyncing: (value: boolean) => void;
   clearFailed: () => void;
+  resetStale: () => void;
 }
 
 export const createQueueSlice: StateCreator<
@@ -54,5 +55,12 @@ export const createQueueSlice: StateCreator<
   clearFailed: () =>
     set((state) => ({
       mutations: state.mutations.filter((m) => m.status !== 'failed'),
+    })),
+
+  resetStale: () =>
+    set((state) => ({
+      mutations: state.mutations.map((m) =>
+        m.status === 'processing' ? { ...m, status: 'pending' } : m,
+      ),
     })),
 });

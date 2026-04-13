@@ -8,13 +8,20 @@ export function useObjectsCache() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    objectsService
-      .list(100, 0)
-      .then((data) => {
-        setObjectsMap(new Map(data.map((o) => [o.id, o])));
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    const PAGE = 100;
+    async function fetchAll() {
+      const all: InspectionObject[] = [];
+      let offset = 0;
+      while (true) {
+        const page = await objectsService.list(PAGE, offset);
+        all.push(...page);
+        if (page.length < PAGE) break;
+        offset += PAGE;
+      }
+      setObjectsMap(new Map(all.map((o) => [o.id, o])));
+      setLoading(false);
+    }
+    fetchAll().catch(() => setLoading(false));
   }, []);
 
   return { objectsMap, loading };

@@ -14,6 +14,9 @@ export const usersService = {
     const res = await apiClient.patch(`/users/${id}`, body);
     return res.data;
   },
+  async delete(id: number): Promise<void> {
+    await apiClient.delete(`/users/${id}`);
+  },
   async getProfile(): Promise<User> {
     const res = await apiClient.get('/users/me');
     return res.data;

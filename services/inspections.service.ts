@@ -1,13 +1,17 @@
 import { apiClient } from '@/lib/api';
-import type { Inspection, InspectionDetail, ChecklistItem } from '@/types/api';
+import type { Inspection, InspectionDetail, ChecklistItem, InspectionStatus } from '@/types/api';
 
 export const inspectionsService = {
-  async create(body: { objectId: number; scheduledDate: string }): Promise<Inspection> {
+  async create(body: { objectId: number; scheduledDate: string; assignedTo?: number }): Promise<Inspection> {
     const res = await apiClient.post('/inspections', body);
     return res.data;
   },
-  async list(limit = 20, offset = 0): Promise<{ data: Inspection[]; total: number }> {
-    const res = await apiClient.get('/inspections', { params: { limit, offset } });
+  async list(
+    limit = 20,
+    offset = 0,
+    filters?: { status?: InspectionStatus; createdBy?: number; objectId?: number },
+  ): Promise<{ data: Inspection[]; total: number }> {
+    const res = await apiClient.get('/inspections', { params: { limit, offset, ...filters } });
     return res.data;
   },
   async getById(id: number): Promise<InspectionDetail> {
@@ -40,6 +44,17 @@ export const inspectionsService = {
   },
   async reopen(id: number): Promise<Inspection> {
     const res = await apiClient.post(`/inspections/${id}/reopen`);
+    return res.data;
+  },
+  async delete(id: number): Promise<void> {
+    await apiClient.delete(`/inspections/${id}`);
+  },
+  async approve(id: number): Promise<Inspection> {
+    const res = await apiClient.post(`/inspections/${id}/approve`);
+    return res.data;
+  },
+  async unapprove(id: number): Promise<Inspection> {
+    const res = await apiClient.post(`/inspections/${id}/unapprove`);
     return res.data;
   },
 };

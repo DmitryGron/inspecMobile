@@ -1,10 +1,12 @@
-import { useState, useCallback } from 'react';
-import { View, Text, FlatList, ActivityIndicator } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 
-import { inspectionsService } from '@/services/inspections.service';
-import { useObjectsCache } from '@/hooks/useObjectsCache';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import InspectionCard from '@/components/InspectionCard';
+import { useObjectsCache } from '@/hooks/useObjectsCache';
+import { inspectionsService } from '@/services/inspections.service';
 import type { Inspection } from '@/types/api';
 
 export default function InspectionsScreen() {
@@ -12,33 +14,51 @@ export default function InspectionsScreen() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const { objectsMap } = useObjectsCache();
 
   useFocusEffect(
     useCallback(() => {
       setLoading(true);
-      inspectionsService.list(20, 0).then(({ data, total: count }) => {
+      inspectionsService
+        .list(20, 0)
+        .then(({ data, total: count }) => {
           const sorted = [...data].sort(
-            (a, b) =>
-              new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime(),
+            (a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime()
           );
           setInspections(sorted);
           setTotal(count);
           setLoading(false);
         })
         .catch(() => setLoading(false));
-    }, []),
+    }, [])
   );
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    inspectionsService
+      .list(20, 0)
+      .then(({ data, total: count }) => {
+        const sorted = [...data].sort(
+          (a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime()
+        );
+        setInspections(sorted);
+        setTotal(count);
+        setRefreshing(false);
+      })
+      .catch(() => setRefreshing(false));
+  }, []);
 
   const loadMore = useCallback(() => {
     if (loadingMore || inspections.length >= total) return;
     setLoadingMore(true);
-    inspectionsService.list(20, inspections.length).then(({ data }) => {
+    inspectionsService
+      .list(20, inspections.length)
+      .then(({ data }) => {
         setInspections((prev) => {
           const all = [...prev, ...data];
           return all.sort(
-            (a, b) =>
-              new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime(),
+            (a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime()
           );
         });
         setLoadingMore(false);
@@ -68,12 +88,14 @@ export default function InspectionsScreen() {
         )}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-3">My Inspections</Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
-            <Text className="text-gray-500 text-base">No inspections yet</Text>
+            <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
+            <Text className="text-gray-500 text-base mt-3">No inspections yet</Text>
           </View>
         }
         ListFooterComponent={

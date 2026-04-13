@@ -104,9 +104,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
 
           {/* Inline error display */}
-          {error && (
-            <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>
-          )}
+          {error && <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>}
         </View>
       </View>
     </KeyboardAvoidingView>

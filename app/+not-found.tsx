@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 import { useAuthStore } from '@/store/auth/authStore';
 
@@ -7,7 +7,7 @@ export default function NotFoundScreen() {
   const { status, role } = useAuthStore();
 
   const handleGoBack = () => {
-    if (status !== 'authenticated') {
+    if (status === 'unauthenticated') {
       router.replace('/(auth)/login');
       return;
     }
@@ -25,10 +25,7 @@ export default function NotFoundScreen() {
       <Text className="text-base text-slate-500 text-center mb-8">
         The page you&apos;re looking for doesn&apos;t exist or you don&apos;t have access.
       </Text>
-      <TouchableOpacity
-        className="bg-blue-600 rounded-lg px-6 py-3"
-        onPress={handleGoBack}
-      >
+      <TouchableOpacity className="bg-blue-600 rounded-lg px-6 py-3" onPress={handleGoBack}>
         <Text className="text-white text-base font-semibold">Go Home</Text>
       </TouchableOpacity>
     </View>

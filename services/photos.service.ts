@@ -20,4 +20,14 @@ export const photosService = {
     );
     return res.data;
   },
+
+  async delete(
+    inspectionId: number,
+    itemId: number,
+    photoId: number,
+  ): Promise<void> {
+    await apiClient.delete(
+      `/inspections/${inspectionId}/checklist/${itemId}/photos/${photoId}`,
+    );
+  },
 };

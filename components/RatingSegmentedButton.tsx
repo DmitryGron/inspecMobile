@@ -1,4 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
 import { View, Text, Pressable } from 'react-native';
+
 import type { ChecklistRating } from '@/types/api';
 
 interface RatingSegmentedButtonProps {
@@ -7,10 +10,38 @@ interface RatingSegmentedButtonProps {
   disabled?: boolean;
 }
 
-const RATINGS: { value: ChecklistRating; label: string }[] = [
-  { value: 'bad', label: 'Bad' },
-  { value: 'good', label: 'Good' },
-  { value: 'cant_evaluate', label: "Can't Evaluate" },
+const RATINGS: {
+  value: ChecklistRating;
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  selectedBg: string;
+  selectedText: string;
+  selectedColor: string;
+}[] = [
+  {
+    value: 'bad',
+    label: 'Bad',
+    icon: 'close-circle',
+    selectedBg: 'bg-red-500',
+    selectedText: 'text-white',
+    selectedColor: '#fff',
+  },
+  {
+    value: 'good',
+    label: 'Good',
+    icon: 'checkmark-circle',
+    selectedBg: 'bg-green-500',
+    selectedText: 'text-white',
+    selectedColor: '#fff',
+  },
+  {
+    value: 'cant_evaluate',
+    label: "Can't Evaluate",
+    icon: 'help-circle',
+    selectedBg: 'bg-gray-500',
+    selectedText: 'text-white',
+    selectedColor: '#fff',
+  },
 ];
 
 export default function RatingSegmentedButton({
@@ -26,17 +57,22 @@ export default function RatingSegmentedButton({
         return (
           <Pressable
             key={rating.value}
-            className={isSelected ? 'flex-1 py-2 bg-blue-600' : 'flex-1 py-2 bg-white'}
+            className={`flex-1 py-2 items-center ${isSelected ? rating.selectedBg : 'bg-white'}`}
             style={!isLast ? { borderRightWidth: 1, borderRightColor: '#d1d5db' } : undefined}
-            onPress={() => !disabled && onChange(rating.value)}
+            onPress={() => {
+              if (disabled) return;
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              onChange(rating.value);
+            }}
             disabled={disabled}
           >
+            <Ionicons
+              name={rating.icon}
+              size={18}
+              color={isSelected ? rating.selectedColor : '#9ca3af'}
+            />
             <Text
-              className={
-                isSelected
-                  ? 'text-white text-center text-sm font-medium'
-                  : 'text-gray-700 text-center text-sm'
-              }
+              className={`text-xs mt-0.5 font-medium ${isSelected ? rating.selectedText : 'text-gray-500'}`}
             >
               {rating.label}
             </Text>
