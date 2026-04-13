@@ -294,26 +294,15 @@ export default function AdminInspectionsScreen() {
               if (direction === 'right') handleDelete(item);
             }}
           >
-            <View className="flex-row items-center">
-              <InspectionCard
-                inspection={item}
-                objectName={objectsMap.get(item.objectId)?.name ?? 'Unknown Object'}
-                createdByName={
-                  usersMap.get(item.createdBy)?.name || usersMap.get(item.createdBy)?.email
-                }
-                onPress={() => {}}
-                noPress
-                style={{ flex: 1, marginRight: 0, borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-              />
-              <Pressable
-                className="self-stretch justify-center items-center px-3 border-l border-gray-100"
-                style={{ width: 52 }}
-                onPress={() => router.push(`/inspection/${item.id}`)}
-              >
-                <Ionicons name="chevron-forward" size={22} color="#6b7280" />
-                <Text className="text-gray-400 text-xs mt-0.5">Open</Text>
-              </Pressable>
-            </View>
+            <InspectionCard
+              inspection={item}
+              objectName={objectsMap.get(item.objectId)?.name ?? 'Unknown Object'}
+              createdByName={
+                usersMap.get(item.createdBy)?.name || usersMap.get(item.createdBy)?.email
+              }
+              onPress={(insp) => router.push(`/inspection/${insp.id}`)}
+              style={{ marginRight: 0, borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+            />
           </ReanimatedSwipeable>
         )}
         onEndReached={loadMore}

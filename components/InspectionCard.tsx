@@ -8,7 +8,6 @@ interface InspectionCardProps {
   onPress: (inspection: Inspection) => void;
   createdByName?: string;
   style?: StyleProp<ViewStyle>;
-  noPress?: boolean;
 }
 
 export default function InspectionCard({
@@ -17,7 +16,6 @@ export default function InspectionCard({
   onPress,
   createdByName,
   style,
-  noPress,
 }: InspectionCardProps) {
   const statusStyles: Record<string, { bg: string; text: string; accent: string }> = {
     scheduled: { bg: 'bg-blue-100', text: 'text-blue-700', accent: '#2563eb' },
@@ -27,8 +25,12 @@ export default function InspectionCard({
   };
   const badge = statusStyles[inspection.status] ?? { bg: 'bg-gray-100', text: 'text-gray-500', accent: '#9ca3af' };
 
-  const content = (
-    <>
+  return (
+    <Pressable
+      className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
+      style={[{ borderLeftWidth: 4, borderLeftColor: badge.accent }, style]}
+      onPress={() => onPress(inspection)}
+    >
       <Text className="text-lg font-semibold text-gray-900">{objectName}</Text>
       {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
       <Text className="text-sm text-gray-400 mt-1">
@@ -56,27 +58,6 @@ export default function InspectionCard({
           </View>
         )}
       </View>
-    </>
-  );
-
-  if (noPress) {
-    return (
-      <View
-        className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
-        style={[{ borderLeftWidth: 4, borderLeftColor: badge.accent }, style]}
-      >
-        {content}
-      </View>
-    );
-  }
-
-  return (
-    <Pressable
-      className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
-      style={[{ borderLeftWidth: 4, borderLeftColor: badge.accent }, style]}
-      onPress={() => onPress(inspection)}
-    >
-      {content}
     </Pressable>
   );
 }
