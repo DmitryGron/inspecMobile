@@ -285,14 +285,14 @@ export default function AdminInspectionsScreen() {
         renderItem={({ item }) => (
           <ReanimatedSwipeable
             renderRightActions={() => (
-              <Pressable
-                className="bg-red-500 items-center justify-center px-5 mb-3 mr-4 rounded-r-lg"
-                onPress={() => handleDelete(item)}
-              >
+              <View className="bg-red-500 items-center justify-center px-5 mb-3 mr-4 rounded-r-lg">
                 <Ionicons name="trash-outline" size={20} color="#fff" />
                 <Text className="text-white text-xs font-medium mt-1">Delete</Text>
-              </Pressable>
+              </View>
             )}
+            onSwipeableOpen={(direction) => {
+              if (direction === 'right') handleDelete(item);
+            }}
           >
             <View className="flex-row items-center">
               <InspectionCard
@@ -306,10 +306,12 @@ export default function AdminInspectionsScreen() {
                 style={{ flex: 1, marginRight: 0, borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
               />
               <Pressable
-                className="pr-3 pl-1 self-stretch justify-center"
+                className="self-stretch justify-center items-center px-3 border-l border-gray-100"
+                style={{ width: 52 }}
                 onPress={() => router.push(`/inspection/${item.id}`)}
               >
-                <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+                <Ionicons name="chevron-forward" size={22} color="#6b7280" />
+                <Text className="text-gray-400 text-xs mt-0.5">Open</Text>
               </Pressable>
             </View>
           </ReanimatedSwipeable>

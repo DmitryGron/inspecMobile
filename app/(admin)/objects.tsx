@@ -206,14 +206,14 @@ export default function AdminObjectsScreen() {
         renderItem={({ item }) => (
           <ReanimatedSwipeable
             renderRightActions={() => (
-              <Pressable
-                className="bg-red-500 items-center justify-center px-5 mb-3 rounded-r-lg"
-                onPress={() => handleDelete(item)}
-              >
+              <View className="bg-red-500 items-center justify-center px-5 mb-3 rounded-r-lg">
                 <Ionicons name="trash-outline" size={20} color="#fff" />
                 <Text className="text-white text-xs font-medium mt-1">Delete</Text>
-              </Pressable>
+              </View>
             )}
+            onSwipeableOpen={(direction) => {
+              if (direction === 'right') handleDelete(item);
+            }}
           >
             <View className="bg-white rounded-l-lg p-4 mb-3 ml-4 shadow-sm border border-gray-100">
               <View className="flex-row items-start justify-between">
@@ -251,6 +251,7 @@ export default function AdminObjectsScreen() {
                     trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
                     thumbColor={item.isActive ? '#2563eb' : '#9ca3af'}
                   />
+                  <Ionicons name="chevron-back" size={14} color="#d1d5db" />
                 </View>
               </View>
             </View>
