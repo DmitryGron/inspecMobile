@@ -165,7 +165,7 @@ export default function ObjectsScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-gray-50 items-center justify-center">
-        <ActivityIndicator size="large" color="#3b82f6" />
+        <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
@@ -192,7 +192,7 @@ export default function ObjectsScreen() {
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={
           !loading ? (
-            <View className="items-center mt-16">
+            <View className="items-center justify-center py-16">
               <Ionicons name="business-outline" size={48} color="#d1d5db" />
               <Text className="text-gray-500 text-base mt-3">No objects found</Text>
             </View>
@@ -201,7 +201,7 @@ export default function ObjectsScreen() {
         ListFooterComponent={
           loadingMore ? (
             <View className="py-4">
-              <ActivityIndicator size="small" color="#3b82f6" />
+              <ActivityIndicator size="small" color="#2563eb" />
             </View>
           ) : null
         }

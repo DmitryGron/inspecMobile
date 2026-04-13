@@ -19,6 +19,11 @@ export default function ObjectCard({ object, onPress }: ObjectCardProps) {
       <View className="bg-blue-100 rounded-full px-2 py-0.5 self-start mt-2">
         <Text className="text-blue-700 text-xs font-medium">{object.type}</Text>
       </View>
+      {!object.isActive && (
+        <View className="bg-red-100 rounded-full px-2 py-0.5 self-start mt-1">
+          <Text className="text-red-700 text-xs font-medium">Inactive</Text>
+        </View>
+      )}
     </Pressable>
   );
 }

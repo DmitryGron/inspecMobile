@@ -12,6 +12,8 @@ import {
   Switch,
 } from 'react-native';
 
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import { penaltyConfigService } from '@/services/penalty-config.service';
 import type { PenaltyConfig } from '@/types/api';
 
@@ -231,8 +233,9 @@ export default function PenaltyConfigScreen() {
         })}
 
         {configs.length === 0 && (
-          <View className="items-center mt-16">
-            <Text className="text-gray-500 text-base">No checklist item types defined</Text>
+          <View className="items-center justify-center py-16">
+            <Ionicons name="scale-outline" size={48} color="#d1d5db" />
+            <Text className="text-gray-500 text-base mt-3">No checklist item types defined</Text>
           </View>
         )}
       </ScrollView>

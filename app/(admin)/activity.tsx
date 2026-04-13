@@ -11,6 +11,8 @@ import {
   TextInput,
 } from 'react-native';
 
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import { auditLogService } from '@/services/audit-log.service';
 import { usersService } from '@/services/users.service';
 import type { AuditLogEntry, User } from '@/types/api';
@@ -235,7 +237,8 @@ export default function ActivityScreen() {
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
-            <Text className="text-gray-500 text-base">No activity found</Text>
+            <Ionicons name="time-outline" size={48} color="#d1d5db" />
+            <Text className="text-gray-500 text-base mt-3">No activity found</Text>
           </View>
         }
         ListFooterComponent={

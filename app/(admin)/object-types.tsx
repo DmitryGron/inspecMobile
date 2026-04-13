@@ -12,6 +12,8 @@ import {
   Switch,
 } from 'react-native';
 
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import { objectTypesService } from '@/services/object-types.service';
 import type { ObjectTypeDef } from '@/types/api';
 
@@ -174,8 +176,9 @@ export default function ObjectTypesScreen() {
         )}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={
-          <View className="items-center mt-16">
-            <Text className="text-gray-500 text-base">No object types defined</Text>
+          <View className="items-center justify-center py-16">
+            <Ionicons name="pricetag-outline" size={48} color="#d1d5db" />
+            <Text className="text-gray-500 text-base mt-3">No object types defined</Text>
           </View>
         }
       />

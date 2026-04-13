@@ -251,7 +251,6 @@ export default function AdminObjectsScreen() {
                     trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
                     thumbColor={item.isActive ? '#2563eb' : '#9ca3af'}
                   />
-                  <Ionicons name="chevron-back" size={14} color="#d1d5db" />
                 </View>
               </View>
             </View>
@@ -262,7 +261,7 @@ export default function AdminObjectsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={
-          <View className="items-center mt-16">
+          <View className="items-center justify-center py-16">
             <Ionicons name="business-outline" size={48} color="#d1d5db" />
             <Text className="text-gray-500 text-base mt-3">No objects found</Text>
           </View>
