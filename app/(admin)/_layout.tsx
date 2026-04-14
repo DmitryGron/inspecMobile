@@ -62,6 +62,11 @@ function TabLabel({ name }: { name: string }) {
   return <Text style={{ fontSize: 10 }}>{t(`tabs.${name}`)}</Text>;
 }
 
+function ScreenTitle({ tKey }: { tKey: string }) {
+  const { t } = useTranslation();
+  return <Text style={{ fontSize: 17, fontWeight: '600' }}>{t(tKey)}</Text>;
+}
+
 export default function AdminTabLayout() {
   return (
     <View style={{ flex: 1 }}>
@@ -74,7 +79,7 @@ export default function AdminTabLayout() {
         <Tabs.Screen
           name="inspections"
           options={{
-            title: 'Inspections',
+            headerTitle: () => <ScreenTitle tKey="tabs.inspections" />,
             tabBarLabel: () => <TabLabel name="inspections" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'list' : 'list-outline'} color={color} size={24} />
@@ -84,7 +89,7 @@ export default function AdminTabLayout() {
         <Tabs.Screen
           name="objects"
           options={{
-            title: 'Objects',
+            headerTitle: () => <ScreenTitle tKey="tabs.objects" />,
             tabBarLabel: () => <TabLabel name="objects" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'business' : 'business-outline'} color={color} size={24} />
@@ -94,7 +99,7 @@ export default function AdminTabLayout() {
         <Tabs.Screen
           name="users"
           options={{
-            title: 'Users',
+            headerTitle: () => <ScreenTitle tKey="tabs.users" />,
             tabBarLabel: () => <TabLabel name="users" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'people' : 'people-outline'} color={color} size={24} />
@@ -104,7 +109,7 @@ export default function AdminTabLayout() {
         <Tabs.Screen
           name="configure"
           options={{
-            title: 'Configure',
+            headerTitle: () => <ScreenTitle tKey="tabs.configure" />,
             tabBarLabel: () => <TabLabel name="configure" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
@@ -118,7 +123,7 @@ export default function AdminTabLayout() {
         <Tabs.Screen
           name="settings"
           options={{
-            title: 'Settings',
+            headerTitle: () => <ScreenTitle tKey="tabs.settings" />,
             tabBarLabel: () => <TabLabel name="settings" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'settings' : 'settings-outline'} color={color} size={24} />
@@ -131,7 +136,7 @@ export default function AdminTabLayout() {
           options={{
             href: null,
             headerShown: true,
-            title: 'Object Types',
+            headerTitle: () => <ScreenTitle tKey="objectTypes.title" />,
             headerLeft: () => <BackButton href="/(admin)/configure" />,
           }}
         />
@@ -140,7 +145,7 @@ export default function AdminTabLayout() {
           options={{
             href: null,
             headerShown: true,
-            title: 'Penalty Config',
+            headerTitle: () => <ScreenTitle tKey="penalty.title" />,
             headerLeft: () => <BackButton href="/(admin)/configure" />,
           }}
         />
@@ -149,7 +154,7 @@ export default function AdminTabLayout() {
           options={{
             href: null,
             headerShown: true,
-            title: 'Activity Log',
+            headerTitle: () => <ScreenTitle tKey="activity.title" />,
             headerLeft: () => <BackButton href="/(admin)/settings" />,
           }}
         />
@@ -158,7 +163,7 @@ export default function AdminTabLayout() {
           options={{
             href: null,
             headerShown: true,
-            title: 'Profile',
+            headerTitle: () => <ScreenTitle tKey="profile.title" />,
             headerLeft: () => <BackButton href="/(admin)/settings" />,
           }}
         />

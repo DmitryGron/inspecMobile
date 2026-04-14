@@ -43,7 +43,7 @@ export default function InspectionCard({
 
   return (
     <Pressable
-      className="bg-white rounded-lg p-4 mb-3 shadow-sm border border-gray-100"
+      className="p-4 mb-3 bg-white rounded-lg border border-gray-100 shadow-sm"
       style={[
         { marginLeft: 16, marginRight: 16, borderLeftWidth: 4, borderLeftColor: badge.accent },
         style,
@@ -51,37 +51,38 @@ export default function InspectionCard({
       onPress={() => onPress(inspection)}
       onLayout={onLayout}
     >
-      <View className="flex-row items-baseline gap-2">
+      <View className="flex-row gap-2 items-baseline">
         <Text className="text-lg font-semibold text-gray-900">{objectName}</Text>
         <Text className="text-xs text-gray-400">#{inspection.id}</Text>
       </View>
       {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
-      <Text className="text-sm text-gray-400 mt-1">
+      <Text className="mt-1 text-sm text-gray-400">
         {t('inspectionCard.scheduled', {
           date: new Date(inspection.scheduledDate).toLocaleDateString(),
         })}
       </Text>
-      <View className="flex-row items-center mt-2 flex-wrap gap-y-1">
+      <View className="flex-row flex-wrap gap-y-1 items-center mt-2">
         <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
           <Text className={`${badge.text} text-xs font-medium`}>
-            {inspection.status.replace(/_/g, ' ')}
+            {t(`inspections.status.${inspection.status}`, {}) ||
+              inspection.status.replace(/_/g, ' ')}
           </Text>
         </View>
         {inspection.status === 'closed' && inspection.penaltyScore !== null && (
-          <Text className="text-red-600 text-sm font-medium ml-2">
+          <Text className="ml-2 text-sm font-medium text-red-600">
             {t('inspectionCard.penalty', { score: inspection.penaltyScore })}
           </Text>
         )}
         {inspection.status === 'closed' && inspection.approvedAt && (
           <View className="bg-green-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-green-700 text-xs font-medium">
+            <Text className="text-xs font-medium text-green-700">
               {t('inspectionCard.approved')}
             </Text>
           </View>
         )}
         {inspection.status === 'closed' && !inspection.approvedAt && (
           <View className="bg-yellow-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-yellow-700 text-xs font-medium">
+            <Text className="text-xs font-medium text-yellow-700">
               {t('inspectionCard.pendingApproval')}
             </Text>
           </View>
