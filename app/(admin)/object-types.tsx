@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useState, useCallback } from 'react';
 import {
@@ -11,9 +12,7 @@ import {
   ActivityIndicator,
   Switch,
 } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
-
+import SwipeableItem from '@/components/SwipeableItem';
 import { objectTypesService } from '@/services/object-types.service';
 import type { ObjectTypeDef } from '@/types/api';
 
@@ -69,30 +68,33 @@ export default function ObjectTypesScreen() {
     }
   };
 
-  const handleDelete = (type: ObjectTypeDef) => {
-    Alert.alert(
-      'Delete Type',
-      `Delete "${type.name}"? Types in use by objects cannot be deleted.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await objectTypesService.delete(type.id);
-              setTypes((prev) => prev.filter((t) => t.id !== type.id));
-            } catch {
-              Alert.alert(
-                'Error',
-                'Cannot delete — type is in use by existing objects. Deactivate it instead.'
-              );
-            }
+  const handleDelete = (type: ObjectTypeDef): Promise<void> =>
+    new Promise((resolve, reject) => {
+      Alert.alert(
+        'Delete Type',
+        `Delete "${type.name}"? Types in use by objects cannot be deleted.`,
+        [
+          { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await objectTypesService.delete(type.id);
+                setTypes((prev) => prev.filter((t) => t.id !== type.id));
+                resolve();
+              } catch {
+                reject();
+                Alert.alert(
+                  'Error',
+                  'Cannot delete — type is in use by existing objects. Deactivate it instead.'
+                );
+              }
+            },
           },
-        },
-      ]
-    );
-  };
+        ]
+      );
+    });
 
   const openRename = (type: ObjectTypeDef) => {
     setEditType(type);
@@ -147,32 +149,28 @@ export default function ObjectTypesScreen() {
         data={types}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <View className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100 flex-row items-center justify-between">
-            <View className="flex-1 mr-2">
-              <Text className="text-base font-medium text-gray-900">{item.name}</Text>
-              {!item.isActive && <Text className="text-xs text-red-500 mt-0.5">Inactive</Text>}
-              <View className="flex-row gap-2 mt-2">
-                <Pressable
-                  className="bg-gray-100 rounded px-2 py-1"
-                  onPress={() => openRename(item)}
-                >
-                  <Text className="text-xs text-gray-700">Rename</Text>
-                </Pressable>
-                <Pressable
-                  className="bg-red-50 rounded px-2 py-1"
-                  onPress={() => handleDelete(item)}
-                >
-                  <Text className="text-xs text-red-600">Delete</Text>
-                </Pressable>
+          <SwipeableItem onDelete={() => handleDelete(item)}>
+            <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 flex-row items-center justify-between">
+              <View className="flex-1 mr-2">
+                <Text className="text-base font-medium text-gray-900">{item.name}</Text>
+                {!item.isActive && <Text className="text-xs text-red-500 mt-0.5">Inactive</Text>}
+                <View className="flex-row gap-2 mt-2">
+                  <Pressable
+                    className="bg-gray-100 rounded px-2 py-1"
+                    onPress={() => openRename(item)}
+                  >
+                    <Text className="text-xs text-gray-700">Rename</Text>
+                  </Pressable>
+                </View>
               </View>
+              <Switch
+                value={item.isActive}
+                onValueChange={() => handleToggleActive(item)}
+                trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                thumbColor={item.isActive ? '#2563eb' : '#9ca3af'}
+              />
             </View>
-            <Switch
-              value={item.isActive}
-              onValueChange={() => handleToggleActive(item)}
-              trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
-              thumbColor={item.isActive ? '#2563eb' : '#9ca3af'}
-            />
-          </View>
+          </SwipeableItem>
         )}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={

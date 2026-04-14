@@ -1,6 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useFocusEffect } from 'expo-router';
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -16,10 +17,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-
 import InspectionCard from '@/components/InspectionCard';
+import SwipeableItem from '@/components/SwipeableItem';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
 import { inspectionsService } from '@/services/inspections.service';
 import { objectsService } from '@/services/objects.service';
@@ -62,14 +61,25 @@ export default function AdminInspectionsScreen() {
   const { objectsMap } = useObjectsCache();
   const { height: screenHeight } = useWindowDimensions();
   const currentUserId = useAuthStore((s) => s.userId);
+  // Track whether we've completed at least one load so focus-refetches don't flash a full-screen spinner
+  const hasLoaded = useRef(false);
 
   const usersMap = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
+
+  // When filters change, reset hasLoaded so the spinner shows for the new filter set
+  useEffect(() => {
+    hasLoaded.current = false;
+  }, [statusFilter, userFilter]);
 
   const fetchInspections = useCallback(
     (reset = true) => {
       const offset = reset ? 0 : inspections.length;
-      if (reset) setLoading(true);
-      else setLoadingMore(true);
+      if (reset) {
+        if (!hasLoaded.current) setLoading(true);
+        // else: FlatList stays visible; RefreshControl or silent background refresh
+      } else {
+        setLoadingMore(true);
+      }
 
       const filters: { status?: InspectionStatus; createdBy?: number } = {};
       if (statusFilter) filters.status = statusFilter;
@@ -83,6 +93,7 @@ export default function AdminInspectionsScreen() {
         })
         .catch(() => {})
         .finally(() => {
+          hasLoaded.current = true;
           setLoading(false);
           setLoadingMore(false);
           setRefreshing(false);
@@ -117,28 +128,31 @@ export default function AdminInspectionsScreen() {
       .catch(() => {});
   }, [createObject]);
 
-  const handleDelete = (insp: Inspection) => {
-    Alert.alert(
-      'Delete Inspection',
-      'This will permanently delete the inspection and all its data.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await inspectionsService.delete(insp.id);
-              setInspections((prev) => prev.filter((i) => i.id !== insp.id));
-              setTotal((t) => t - 1);
-            } catch {
-              Alert.alert('Error', 'Failed to delete inspection.');
-            }
+  const handleDelete = (insp: Inspection): Promise<void> =>
+    new Promise((resolve, reject) => {
+      Alert.alert(
+        'Delete Inspection',
+        'This will permanently delete the inspection and all its data.',
+        [
+          { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await inspectionsService.delete(insp.id);
+                setInspections((prev) => prev.filter((i) => i.id !== insp.id));
+                setTotal((t) => t - 1);
+                resolve();
+              } catch {
+                Alert.alert('Error', 'Failed to delete inspection.');
+                reject();
+              }
+            },
           },
-        },
-      ]
-    );
-  };
+        ]
+      );
+    });
 
   const handleCreate = async () => {
     if (!createObject) {
@@ -212,7 +226,7 @@ export default function AdminInspectionsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 justify-center items-center bg-gray-50">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
@@ -223,7 +237,7 @@ export default function AdminInspectionsScreen() {
       {/* Search bar */}
       <View className="px-4 pt-3 pb-2 bg-white border-b border-gray-200">
         <TextInput
-          className="bg-gray-100 rounded-lg px-4 py-2 text-gray-900"
+          className="px-4 py-2 text-gray-900 bg-gray-100 rounded-lg"
           placeholder="Search by object name..."
           placeholderTextColor="#9ca3af"
           value={search}
@@ -232,7 +246,7 @@ export default function AdminInspectionsScreen() {
       </View>
 
       {/* Status filter pills */}
-      <View className="bg-white border-b border-gray-100 px-4 py-2">
+      <View className="px-4 py-2 bg-white border-b border-gray-100">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {STATUS_FILTERS.map((f) => {
             const active = statusFilter === f.value;
@@ -253,14 +267,14 @@ export default function AdminInspectionsScreen() {
 
       {/* Inspector filter row */}
       <Pressable
-        className="bg-white border-b border-gray-200 px-4 py-3 flex-row items-center justify-between"
+        className="flex-row justify-between items-center px-4 py-3 bg-white border-b border-gray-200"
         onPress={() => {
           setUserSearch('');
           setShowUserPicker(true);
         }}
       >
         <Text className="text-sm text-gray-500">Inspector</Text>
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row gap-2 items-center">
           <Text className="text-sm font-medium text-gray-900">
             {selectedUser ? selectedUser.name || selectedUser.email : 'All'}
           </Text>
@@ -272,10 +286,10 @@ export default function AdminInspectionsScreen() {
                 setUserFilter(undefined);
               }}
             >
-              <Text className="text-gray-400 text-base leading-none">✕</Text>
+              <Text className="text-base leading-none text-gray-400">✕</Text>
             </Pressable>
           )}
-          <Text className="text-gray-400 text-xs">›</Text>
+          <Text className="text-xs text-gray-400">›</Text>
         </View>
       </Pressable>
 
@@ -283,17 +297,7 @@ export default function AdminInspectionsScreen() {
         data={filtered}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <ReanimatedSwipeable
-            renderRightActions={() => (
-              <View className="bg-red-500 items-center justify-center px-5 mb-3 mr-4 rounded-r-lg">
-                <Ionicons name="trash-outline" size={20} color="#fff" />
-                <Text className="text-white text-xs font-medium mt-1">Delete</Text>
-              </View>
-            )}
-            onSwipeableOpen={(direction) => {
-              if (direction === 'right') handleDelete(item);
-            }}
-          >
+          <SwipeableItem onDelete={() => handleDelete(item)}>
             <InspectionCard
               inspection={item}
               objectName={objectsMap.get(item.objectId)?.name ?? 'Unknown Object'}
@@ -301,38 +305,43 @@ export default function AdminInspectionsScreen() {
                 usersMap.get(item.createdBy)?.name || usersMap.get(item.createdBy)?.email
               }
               onPress={(insp) => router.push(`/inspection/${insp.id}`)}
-              style={{ marginRight: 0, borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+              style={{
+                marginRight: 0,
+                marginBottom: 0,
+                borderTopRightRadius: 0,
+                borderBottomRightRadius: 0,
+              }}
             />
-          </ReanimatedSwipeable>
+          </SwipeableItem>
         )}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
-          <View className="flex-row items-center justify-between px-4 pt-4 pb-3">
+          <View className="flex-row justify-between items-center px-4 pt-4 pb-3">
             <Text className="text-xl font-bold text-gray-900">
               All Inspections{total > 0 ? ` (${total})` : ''}
             </Text>
             <Pressable
-              className="bg-blue-600 rounded-lg px-3 py-2"
+              className="px-3 py-2 bg-blue-600 rounded-lg"
               onPress={() => {
                 setCreateStep('form');
                 setShowCreate(true);
               }}
             >
-              <Text className="text-white font-semibold text-sm">+ Create</Text>
+              <Text className="text-sm font-semibold text-white">+ Create</Text>
             </Pressable>
           </View>
         }
         ListEmptyComponent={
-          <View className="items-center justify-center py-16">
+          <View className="justify-center items-center py-16">
             <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No inspections found</Text>
+            <Text className="mt-3 text-base text-gray-500">No inspections found</Text>
           </View>
         }
         ListFooterComponent={
           loadingMore ? (
-            <View className="py-4 items-center">
+            <View className="items-center py-4">
               <ActivityIndicator size="small" color="#2563eb" />
             </View>
           ) : null
@@ -359,11 +368,11 @@ export default function AdminInspectionsScreen() {
         >
           <Pressable onPress={() => {}}>
             {createStep === 'form' && (
-              <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-                <Text className="text-xl font-bold text-gray-900 mb-6">New Inspection</Text>
-                <Text className="text-sm font-medium text-gray-700 mb-1">Object</Text>
+              <View className="px-6 pt-6 pb-10 bg-white rounded-t-2xl">
+                <Text className="mb-6 text-xl font-bold text-gray-900">New Inspection</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">Object</Text>
                 <Pressable
-                  className="bg-gray-100 rounded-lg px-4 py-3 mb-4"
+                  className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
                   onPress={() => {
                     setObjectSearch('');
                     setCreateStep('object');
@@ -373,9 +382,9 @@ export default function AdminInspectionsScreen() {
                     {createObject ? createObject.name : 'Select object...'}
                   </Text>
                 </Pressable>
-                <Text className="text-sm font-medium text-gray-700 mb-1">Scheduled Date</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">Scheduled Date</Text>
                 {Platform.OS === 'ios' ? (
-                  <View className="bg-gray-100 rounded-lg mb-4">
+                  <View className="mb-4 bg-gray-100 rounded-lg">
                     <DateTimePicker
                       mode="date"
                       display="spinner"
@@ -388,7 +397,7 @@ export default function AdminInspectionsScreen() {
                 ) : (
                   <>
                     <Pressable
-                      className="bg-gray-100 rounded-lg px-4 py-3 mb-4"
+                      className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
                       onPress={() => setShowDatePicker(true)}
                     >
                       <Text className="text-gray-900">
@@ -409,9 +418,9 @@ export default function AdminInspectionsScreen() {
                     )}
                   </>
                 )}
-                <Text className="text-sm font-medium text-gray-700 mb-1">Assign To (optional)</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">Assign To (optional)</Text>
                 <Pressable
-                  className="bg-gray-100 rounded-lg px-4 py-3 mb-1"
+                  className="px-4 py-3 mb-1 bg-gray-100 rounded-lg"
                   onPress={() => setCreateStep('assign')}
                 >
                   <Text className={createAssignedTo ? 'text-gray-900' : 'text-gray-400'}>
@@ -424,7 +433,7 @@ export default function AdminInspectionsScreen() {
                   const effectiveId = createAssignedTo ?? currentUserId;
                   const assigneeBusy = effectiveId != null && busyUserIds.has(effectiveId);
                   return assigneeBusy ? (
-                    <Text className="text-xs text-orange-500 mb-6">
+                    <Text className="mb-6 text-xs text-orange-500">
                       This user already has an open inspection for this object
                     </Text>
                   ) : (
@@ -452,10 +461,10 @@ export default function AdminInspectionsScreen() {
                   {createSaving ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text className="text-white font-semibold text-base">Create Inspection</Text>
+                    <Text className="text-base font-semibold text-white">Create Inspection</Text>
                   )}
                 </Pressable>
-                <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
+                <Pressable className="items-center py-3 mt-2" onPress={() => setShowCreate(false)}>
                   <Text className="text-gray-500">Cancel</Text>
                 </Pressable>
               </View>
@@ -465,11 +474,11 @@ export default function AdminInspectionsScreen() {
               <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
-                    <Text className="text-blue-600 text-sm">‹ Back</Text>
+                    <Text className="text-sm text-blue-600">‹ Back</Text>
                   </Pressable>
-                  <Text className="text-xl font-bold text-gray-900 mb-4">Select Object</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">Select Object</Text>
                   <TextInput
-                    className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
+                    className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
                     placeholder="Search..."
                     placeholderTextColor="#9ca3af"
                     value={objectSearch}
@@ -488,7 +497,7 @@ export default function AdminInspectionsScreen() {
                   keyboardShouldPersistTaps="handled"
                   renderItem={({ item }) => (
                     <Pressable
-                      className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                      className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
                       onPress={() => {
                         setCreateObject(item);
                         setCreateStep('form');
@@ -510,9 +519,9 @@ export default function AdminInspectionsScreen() {
               <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
-                    <Text className="text-blue-600 text-sm">‹ Back</Text>
+                    <Text className="text-sm text-blue-600">‹ Back</Text>
                   </Pressable>
-                  <Text className="text-xl font-bold text-gray-900 mb-4">Assign To</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">Assign To</Text>
                 </View>
                 <FlatList
                   data={users.filter((u) => u.role === 'user')}
@@ -522,7 +531,7 @@ export default function AdminInspectionsScreen() {
                     const selfBusy = currentUserId != null && busyUserIds.has(currentUserId);
                     return (
                       <Pressable
-                        className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
                         onPress={() => {
                           if (selfBusy) return;
                           setCreateAssignedTo(undefined);
@@ -549,7 +558,7 @@ export default function AdminInspectionsScreen() {
                     const busy = busyUserIds.has(item.id);
                     return (
                       <Pressable
-                        className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
                         onPress={() => {
                           if (busy) return;
                           setCreateAssignedTo(item.id);
@@ -594,9 +603,9 @@ export default function AdminInspectionsScreen() {
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
               <View className="px-6 pt-6 pb-3">
-                <Text className="text-xl font-bold text-gray-900 mb-4">Filter by Inspector</Text>
+                <Text className="mb-4 text-xl font-bold text-gray-900">Filter by Inspector</Text>
                 <TextInput
-                  className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
+                  className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
                   placeholder="Search inspectors..."
                   placeholderTextColor="#9ca3af"
                   value={userSearch}
@@ -611,19 +620,19 @@ export default function AdminInspectionsScreen() {
                 keyboardShouldPersistTaps="handled"
                 ListHeaderComponent={
                   <Pressable
-                    className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
                     onPress={() => {
                       setUserFilter(undefined);
                       setShowUserPicker(false);
                     }}
                   >
                     <Text className="text-base text-gray-900">All Inspectors</Text>
-                    {!userFilter && <Text className="text-blue-600 text-base">✓</Text>}
+                    {!userFilter && <Text className="text-base text-blue-600">✓</Text>}
                   </Pressable>
                 }
                 renderItem={({ item }) => (
                   <Pressable
-                    className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
                     onPress={() => {
                       setUserFilter(item.id);
                       setShowUserPicker(false);
@@ -639,7 +648,7 @@ export default function AdminInspectionsScreen() {
                         <Text className="text-base text-gray-900">{item.email}</Text>
                       )}
                     </View>
-                    {userFilter === item.id && <Text className="text-blue-600 text-base">✓</Text>}
+                    {userFilter === item.id && <Text className="text-base text-blue-600">✓</Text>}
                   </Pressable>
                 )}
                 contentContainerStyle={{ paddingBottom: 32 }}

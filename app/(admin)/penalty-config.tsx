@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useState, useCallback } from 'react';
 import {
@@ -7,13 +8,11 @@ import {
   Alert,
   TextInput,
   Pressable,
-  ScrollView,
+  FlatList,
   Modal,
   Switch,
 } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
-
+import SwipeableItem from '@/components/SwipeableItem';
 import { penaltyConfigService } from '@/services/penalty-config.service';
 import type { PenaltyConfig } from '@/types/api';
 
@@ -113,28 +112,31 @@ export default function PenaltyConfigScreen() {
     }
   };
 
-  const handleDelete = (itemType: string) => {
-    Alert.alert('Delete Config', `Delete penalty config for "${formatLabel(itemType)}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await penaltyConfigService.remove(itemType);
-            setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
-            setDrafts((prev) => {
-              const next = { ...prev };
-              delete next[itemType];
-              return next;
-            });
-          } catch {
-            Alert.alert('Error', 'Failed to delete penalty config.');
-          }
+  const handleDelete = (itemType: string): Promise<void> =>
+    new Promise((resolve, reject) => {
+      Alert.alert('Delete Config', `Delete penalty config for "${formatLabel(itemType)}"?`, [
+        { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await penaltyConfigService.remove(itemType);
+              setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
+              setDrafts((prev) => {
+                const next = { ...prev };
+                delete next[itemType];
+                return next;
+              });
+              resolve();
+            } catch {
+              reject();
+              Alert.alert('Error', 'Failed to delete penalty config.');
+            }
+          },
         },
-      },
-    ]);
-  };
+      ]);
+    });
 
   if (loading) {
     return (
@@ -155,90 +157,86 @@ export default function PenaltyConfigScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Text className="text-sm text-gray-500 mb-6">
-          Each item type has a penalty weight (0–100). A "bad" rating deducts that weight from the
-          inspection score. Active types are added to new inspections automatically.
-        </Text>
-
-        {configs.map((config) => {
+      <FlatList
+        data={configs}
+        keyExtractor={(item) => item.itemType}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
+        ListHeaderComponent={
+          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">
+            Each item type has a penalty weight (0–100). A "bad" rating deducts that weight from the
+            inspection score. Active types are added to new inspections automatically.
+          </Text>
+        }
+        ListEmptyComponent={
+          <View className="items-center justify-center py-16">
+            <Ionicons name="scale-outline" size={48} color="#d1d5db" />
+            <Text className="text-gray-500 text-base mt-3">No checklist item types defined</Text>
+          </View>
+        }
+        renderItem={({ item: config }) => {
           const label = formatLabel(config.itemType);
           const isSaving = saving[config.itemType] ?? false;
           const draft = drafts[config.itemType] ?? '';
           const isDirty = draft !== String(config.weight);
 
           return (
-            <View
-              key={config.itemType}
-              className="bg-white rounded-xl p-4 mb-4 border border-gray-100 shadow-sm"
-            >
-              <View className="flex-row items-start justify-between mb-1">
-                <View className="flex-1 mr-2">
-                  <Text className="text-base font-semibold text-gray-900">{label}</Text>
-                  <Text className="text-xs text-gray-400 font-mono">{config.itemType}</Text>
-                </View>
-                <Pressable
-                  className="bg-red-50 rounded px-2 py-1"
-                  onPress={() => handleDelete(config.itemType)}
-                >
-                  <Text className="text-xs text-red-600">Delete</Text>
-                </Pressable>
-              </View>
-
-              <View className="flex-row items-center justify-between mt-3">
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-xs text-gray-500">
-                    {config.isActive ? 'Active' : 'Inactive'}
-                  </Text>
-                  <Switch
-                    value={config.isActive}
-                    onValueChange={() => handleToggleActive(config)}
-                    trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
-                    thumbColor={config.isActive ? '#2563eb' : '#9ca3af'}
-                  />
+            <SwipeableItem onDelete={() => handleDelete(config.itemType)} itemGap={16}>
+              <View className="bg-white rounded-l-xl p-4 ml-4 border border-gray-100 shadow-sm">
+                <View className="flex-row items-start justify-between mb-1">
+                  <View className="flex-1 mr-2">
+                    <Text className="text-base font-semibold text-gray-900">{label}</Text>
+                    <Text className="text-xs text-gray-400 font-mono">{config.itemType}</Text>
+                  </View>
                 </View>
 
-                <View className="flex-row items-center gap-3">
-                  <TextInput
-                    className="w-16 bg-gray-100 rounded-lg px-3 py-2 text-gray-900 text-base text-center"
-                    keyboardType="number-pad"
-                    value={draft}
-                    onChangeText={(text) =>
-                      setDrafts((prev) => ({ ...prev, [config.itemType]: text }))
-                    }
-                    maxLength={3}
-                    placeholder="0"
-                    placeholderTextColor="#9ca3af"
-                  />
-                  <Text className="text-gray-500 text-sm">/ 100</Text>
-                  <Pressable
-                    className={`rounded-lg px-4 py-2 items-center ${isDirty ? 'bg-blue-600' : 'bg-gray-300'}`}
-                    onPress={() => handleSaveWeight(config.itemType)}
-                    disabled={!isDirty || isSaving}
-                  >
-                    {isSaving ? (
-                      <ActivityIndicator color="#ffffff" size="small" />
-                    ) : (
-                      <Text
-                        className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
-                      >
-                        Save
-                      </Text>
-                    )}
-                  </Pressable>
+                <View className="flex-row items-center justify-between mt-3">
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-xs text-gray-500">
+                      {config.isActive ? 'Active' : 'Inactive'}
+                    </Text>
+                    <Switch
+                      value={config.isActive}
+                      onValueChange={() => handleToggleActive(config)}
+                      trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                      thumbColor={config.isActive ? '#2563eb' : '#9ca3af'}
+                    />
+                  </View>
+
+                  <View className="flex-row items-center gap-3">
+                    <TextInput
+                      className="w-16 bg-gray-100 rounded-lg px-3 py-2 text-gray-900 text-base text-center"
+                      keyboardType="number-pad"
+                      value={draft}
+                      onChangeText={(text) =>
+                        setDrafts((prev) => ({ ...prev, [config.itemType]: text }))
+                      }
+                      maxLength={3}
+                      placeholder="0"
+                      placeholderTextColor="#9ca3af"
+                    />
+                    <Text className="text-gray-500 text-sm">/ 100</Text>
+                    <Pressable
+                      className={`rounded-lg px-4 py-2 items-center ${isDirty ? 'bg-blue-600' : 'bg-gray-300'}`}
+                      onPress={() => handleSaveWeight(config.itemType)}
+                      disabled={!isDirty || isSaving}
+                    >
+                      {isSaving ? (
+                        <ActivityIndicator color="#ffffff" size="small" />
+                      ) : (
+                        <Text
+                          className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
+                        >
+                          Save
+                        </Text>
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
               </View>
-            </View>
+            </SwipeableItem>
           );
-        })}
-
-        {configs.length === 0 && (
-          <View className="items-center justify-center py-16">
-            <Ionicons name="scale-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No checklist item types defined</Text>
-          </View>
-        )}
-      </ScrollView>
+        }}
+      />
 
       <Modal
         visible={showAdd}

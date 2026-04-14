@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useState, useCallback } from 'react';
 import {
@@ -13,10 +14,7 @@ import {
   ScrollView,
   RefreshControl,
 } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-
+import SwipeableItem from '@/components/SwipeableItem';
 import { objectTypesService } from '@/services/object-types.service';
 import { objectsService } from '@/services/objects.service';
 import type { InspectionObject, ObjectTypeDef } from '@/types/api';
@@ -111,30 +109,33 @@ export default function AdminObjectsScreen() {
     }
   };
 
-  const handleDelete = (obj: InspectionObject) => {
-    Alert.alert(
-      'Delete Object',
-      `Delete "${obj.name}"? This cannot be undone. Objects with inspections cannot be deleted.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await objectsService.remove(obj.id);
-              setObjects((prev) => prev.filter((o) => o.id !== obj.id));
-            } catch {
-              Alert.alert(
-                'Error',
-                'Cannot delete this object. It may have existing inspections — deactivate it instead.'
-              );
-            }
+  const handleDelete = (obj: InspectionObject): Promise<void> =>
+    new Promise((resolve, reject) => {
+      Alert.alert(
+        'Delete Object',
+        `Delete "${obj.name}"? This cannot be undone. Objects with inspections cannot be deleted.`,
+        [
+          { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await objectsService.remove(obj.id);
+                setObjects((prev) => prev.filter((o) => o.id !== obj.id));
+                resolve();
+              } catch {
+                reject();
+                Alert.alert(
+                  'Error',
+                  'Cannot delete this object. It may have existing inspections — deactivate it instead.'
+                );
+              }
+            },
           },
-        },
-      ]
-    );
-  };
+        ]
+      );
+    });
 
   const openEdit = (obj: InspectionObject) => {
     setEditObj(obj);
@@ -204,18 +205,8 @@ export default function AdminObjectsScreen() {
         data={filtered}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <ReanimatedSwipeable
-            renderRightActions={() => (
-              <View className="bg-red-500 items-center justify-center px-5 mb-3 rounded-r-lg">
-                <Ionicons name="trash-outline" size={20} color="#fff" />
-                <Text className="text-white text-xs font-medium mt-1">Delete</Text>
-              </View>
-            )}
-            onSwipeableOpen={(direction) => {
-              if (direction === 'right') handleDelete(item);
-            }}
-          >
-            <View className="bg-white rounded-l-lg p-4 mb-3 ml-4 shadow-sm border border-gray-100">
+          <SwipeableItem onDelete={() => handleDelete(item)}>
+            <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
                   <Text className="text-lg font-semibold text-gray-900">{item.name}</Text>
@@ -254,7 +245,7 @@ export default function AdminObjectsScreen() {
                 </View>
               </View>
             </View>
-          </ReanimatedSwipeable>
+          </SwipeableItem>
         )}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}

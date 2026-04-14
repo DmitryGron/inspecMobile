@@ -119,7 +119,7 @@ export default function ActivityScreen() {
   }, [loadingMore, entries.length, total, fetchEntries]);
 
   const usersMap = new Map(users.map((u) => [u.id, u]));
-  const selectedActor = actorFilter ? usersMap.get(actorFilter) : undefined;
+  const selectedActor = actorFilter != null ? usersMap.get(actorFilter) : undefined;
   const filteredActors = actorSearch.trim()
     ? users.filter(
         (u) =>
@@ -201,7 +201,6 @@ export default function ActivityScreen() {
         data={entries}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => {
-          const actor = usersMap.get(item.actorId);
           const label = ACTION_LABELS[item.action] ?? item.action;
           const colors = ACTION_COLORS[item.action] ?? { bg: 'bg-gray-100', text: 'text-gray-600' };
           return (
@@ -215,7 +214,7 @@ export default function ActivityScreen() {
                 </Text>
               </View>
               <Text className="text-gray-700 text-sm">
-                <Text className="font-medium">{actor?.email ?? `User #${item.actorId}`}</Text>
+                <Text className="font-medium">{item.actorEmail ?? `User #${item.actorId}`}</Text>
                 {' · '}
                 {item.entityType} #{item.entityId}
               </Text>

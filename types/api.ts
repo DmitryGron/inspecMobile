@@ -109,6 +109,7 @@ export interface ApiError {
 export interface AuditLogEntry {
   id: number;
   actorId: number;
+  actorEmail: string | null;
   actorRole: string;
   action: string;
   entityType: string;

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useState, useCallback } from 'react';
 import {
@@ -12,10 +13,7 @@ import {
   Switch,
   RefreshControl,
 } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-
+import SwipeableItem from '@/components/SwipeableItem';
 import { usersService } from '@/services/users.service';
 import type { User, UserRole } from '@/types/api';
 
@@ -132,26 +130,29 @@ export default function AdminUsersScreen() {
     ]);
   };
 
-  const handleDelete = (user: User) => {
-    Alert.alert('Remove User', `Remove ${user.email}? This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await usersService.delete(user.id);
-            setUsers((prev) => prev.filter((u) => u.id !== user.id));
-          } catch {
-            Alert.alert(
-              'Error',
-              'Failed to remove user. They may have existing inspections — deactivate instead.'
-            );
-          }
+  const handleDelete = (user: User): Promise<void> =>
+    new Promise((resolve, reject) => {
+      Alert.alert('Remove User', `Remove ${user.email}? This cannot be undone.`, [
+        { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await usersService.delete(user.id);
+              setUsers((prev) => prev.filter((u) => u.id !== user.id));
+              resolve();
+            } catch {
+              reject();
+              Alert.alert(
+                'Error',
+                'Failed to remove user. They may have existing inspections — deactivate instead.'
+              );
+            }
+          },
         },
-      },
-    ]);
-  };
+      ]);
+    });
 
   if (loading) {
     return (
@@ -174,18 +175,8 @@ export default function AdminUsersScreen() {
         data={users}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <ReanimatedSwipeable
-            renderRightActions={() => (
-              <View className="bg-red-500 items-center justify-center px-5 mb-3 rounded-r-lg">
-                <Ionicons name="trash-outline" size={20} color="#fff" />
-                <Text className="text-white text-xs font-medium mt-1">Remove</Text>
-              </View>
-            )}
-            onSwipeableOpen={(direction) => {
-              if (direction === 'right') handleDelete(item);
-            }}
-          >
-            <View className="bg-white rounded-l-lg p-4 mb-3 ml-4 shadow-sm border border-gray-100">
+          <SwipeableItem onDelete={() => handleDelete(item)} label="Remove">
+            <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
                   {item.name ? (
@@ -224,7 +215,7 @@ export default function AdminUsersScreen() {
                 </View>
               </View>
             </View>
-          </ReanimatedSwipeable>
+          </SwipeableItem>
         )}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}

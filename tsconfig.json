@@ -5,9 +5,8 @@
     "jsx": "react-jsx",
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "module": "esnext",
-    "allowSyntheticDefaultImports": true,
     "strict": true,
     "paths": {
       "@/*": ["./*"],

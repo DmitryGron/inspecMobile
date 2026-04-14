@@ -6,7 +6,11 @@ import SyncBanner from '@/components/SyncBanner';
 
 function BackButton({ href }: { href: string }) {
   return (
-    <Pressable onPress={() => router.navigate(href as never)} hitSlop={8} style={{ paddingLeft: 8 }}>
+    <Pressable
+      onPress={() => router.navigate(href as never)}
+      hitSlop={8}
+      style={{ paddingLeft: 8 }}
+    >
       <Ionicons name="chevron-back" size={26} color="#2563eb" />
     </Pressable>
   );
