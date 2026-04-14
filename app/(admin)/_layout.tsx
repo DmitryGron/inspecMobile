@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, router } from 'expo-router';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Text } from 'react-native';
 
 import SyncBanner from '@/components/SyncBanner';
+import { useTranslation } from '@/hooks/useTranslation';
 
 function BackButton({ href }: { href: string }) {
   return (
@@ -16,15 +17,61 @@ function BackButton({ href }: { href: string }) {
   );
 }
 
+function LanguageToggle() {
+  const { locale, setLocale } = useTranslation();
+  return (
+    <View style={{ flexDirection: 'row', marginRight: 12 }}>
+      <Pressable
+        onPress={() => setLocale('en')}
+        style={{
+          paddingHorizontal: 8,
+          paddingVertical: 4,
+          backgroundColor: locale === 'en' ? '#2563eb' : '#e5e7eb',
+          borderTopLeftRadius: 6,
+          borderBottomLeftRadius: 6,
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '600', color: locale === 'en' ? '#fff' : '#374151' }}>
+          EN
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={() => setLocale('ru')}
+        style={{
+          paddingHorizontal: 8,
+          paddingVertical: 4,
+          backgroundColor: locale === 'ru' ? '#2563eb' : '#e5e7eb',
+          borderTopRightRadius: 6,
+          borderBottomRightRadius: 6,
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : '#374151' }}>
+          RU
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function TabLabel({ name }: { name: string }) {
+  const { t } = useTranslation();
+  return <Text style={{ fontSize: 10 }}>{t(`tabs.${name}`)}</Text>;
+}
+
 export default function AdminTabLayout() {
   return (
     <View style={{ flex: 1 }}>
       <SyncBanner />
-      <Tabs>
+      <Tabs
+        screenOptions={{
+          headerRight: () => <LanguageToggle />,
+        }}
+      >
         <Tabs.Screen
           name="inspections"
           options={{
             title: 'Inspections',
+            tabBarLabel: () => <TabLabel name="inspections" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'list' : 'list-outline'} color={color} size={24} />
             ),
@@ -34,6 +81,7 @@ export default function AdminTabLayout() {
           name="objects"
           options={{
             title: 'Objects',
+            tabBarLabel: () => <TabLabel name="objects" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'business' : 'business-outline'} color={color} size={24} />
             ),
@@ -43,6 +91,7 @@ export default function AdminTabLayout() {
           name="users"
           options={{
             title: 'Users',
+            tabBarLabel: () => <TabLabel name="users" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'people' : 'people-outline'} color={color} size={24} />
             ),
@@ -52,6 +101,7 @@ export default function AdminTabLayout() {
           name="configure"
           options={{
             title: 'Configure',
+            tabBarLabel: () => <TabLabel name="configure" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
                 name={focused ? 'ellipsis-horizontal-circle' : 'ellipsis-horizontal-circle-outline'}
@@ -65,6 +115,7 @@ export default function AdminTabLayout() {
           name="settings"
           options={{
             title: 'Settings',
+            tabBarLabel: () => <TabLabel name="settings" />,
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'settings' : 'settings-outline'} color={color} size={24} />
             ),

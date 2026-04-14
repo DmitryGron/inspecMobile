@@ -1,5 +1,6 @@
 import { Pressable, View, Text, type StyleProp, type ViewStyle, type LayoutChangeEvent } from 'react-native';
 
+import { useTranslation } from '@/hooks/useTranslation';
 import type { Inspection } from '@/types/api';
 
 interface InspectionCardProps {
@@ -19,6 +20,8 @@ export default function InspectionCard({
   style,
   onLayout,
 }: InspectionCardProps) {
+  const { t } = useTranslation();
+
   const statusStyles: Record<string, { bg: string; text: string; accent: string }> = {
     scheduled: { bg: 'bg-blue-100', text: 'text-blue-700', accent: '#2563eb' },
     in_progress: { bg: 'bg-green-100', text: 'text-green-700', accent: '#16a34a' },
@@ -47,7 +50,7 @@ export default function InspectionCard({
       </View>
       {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
       <Text className="text-sm text-gray-400 mt-1">
-        Scheduled: {new Date(inspection.scheduledDate).toLocaleDateString()}
+        {t('inspectionCard.scheduled', { date: new Date(inspection.scheduledDate).toLocaleDateString() })}
       </Text>
       <View className="flex-row items-center mt-2 flex-wrap gap-y-1">
         <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
@@ -57,17 +60,17 @@ export default function InspectionCard({
         </View>
         {inspection.status === 'closed' && inspection.penaltyScore !== null && (
           <Text className="text-red-600 text-sm font-medium ml-2">
-            Penalty: {inspection.penaltyScore}
+            {t('inspectionCard.penalty', { score: inspection.penaltyScore })}
           </Text>
         )}
         {inspection.status === 'closed' && inspection.approvedAt && (
           <View className="bg-green-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-green-700 text-xs font-medium">Approved</Text>
+            <Text className="text-green-700 text-xs font-medium">{t('inspectionCard.approved')}</Text>
           </View>
         )}
         {inspection.status === 'closed' && !inspection.approvedAt && (
           <View className="bg-yellow-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-yellow-700 text-xs font-medium">Pending Approval</Text>
+            <Text className="text-yellow-700 text-xs font-medium">{t('inspectionCard.pendingApproval')}</Text>
           </View>
         )}
       </View>

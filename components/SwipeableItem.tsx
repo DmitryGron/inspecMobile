@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useRef } from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+
+import { useTranslation } from '@/hooks/useTranslation';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -23,10 +25,12 @@ interface Props {
 
 export default function SwipeableItem({
   onDelete,
-  label = 'Delete',
+  label,
   itemGap = 12,
   children,
 }: Props) {
+  const { t } = useTranslation();
+  const displayLabel = label ?? t('swipeable.delete');
   const x = useSharedValue(0);
   const itemHeight = useSharedValue(0);
   const heightFraction = useSharedValue(1);
@@ -80,7 +84,7 @@ export default function SwipeableItem({
     >
       <Animated.View style={styles.background}>
         <Ionicons name="trash-outline" size={22} color="#fff" />
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label}>{displayLabel}</Text>
       </Animated.View>
       <GestureDetector gesture={panGesture}>
         <Animated.View style={[cardStyle, styles.card]}>{children}</Animated.View>
