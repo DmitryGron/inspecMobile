@@ -16,7 +16,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 
 export default function LoginScreen() {
   const { setTokens } = useAuthStore();
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +26,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      setError(t('login.errorEmpty'));
+      setError(dictionary.login.errorEmpty);
       return;
     }
     setLoading(true);
@@ -38,9 +38,9 @@ export default function LoginScreen() {
     } catch (err) {
       const axiosErr = err as AxiosError;
       if (axiosErr.response?.status === 401) {
-        setError(t('login.errorInvalid'));
+        setError(dictionary.login.errorInvalid);
       } else {
-        setError(t('login.errorNetwork'));
+        setError(dictionary.login.errorNetwork);
       }
     } finally {
       setLoading(false);
@@ -53,14 +53,14 @@ export default function LoginScreen() {
       className="flex-1 bg-slate-800"
     >
       <View className="flex-1 items-center justify-center px-6">
-        <Text className="text-white text-3xl font-bold mb-2">{t('login.appName')}</Text>
-        <Text className="text-slate-400 text-base mb-8">{t('login.subtitle')}</Text>
+        <Text className="text-white text-3xl font-bold mb-2">{dictionary.login.appName}</Text>
+        <Text className="text-slate-400 text-base mb-8">{dictionary.login.subtitle}</Text>
 
         <View className="w-full bg-white rounded-2xl p-6 shadow-lg">
           {/* Email input */}
           <TextInput
             className="w-full bg-slate-100 rounded-lg px-4 py-3 text-base text-slate-800 mb-4"
-            placeholder={t('login.emailPlaceholder')}
+            placeholder={dictionary.login.emailPlaceholder}
             placeholderTextColor="#94a3b8"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -77,7 +77,7 @@ export default function LoginScreen() {
           <View className="w-full flex-row items-center bg-slate-100 rounded-lg mb-6">
             <TextInput
               className="flex-1 px-4 py-3 text-base text-slate-800"
-              placeholder={t('login.passwordPlaceholder')}
+              placeholder={dictionary.login.passwordPlaceholder}
               placeholderTextColor="#94a3b8"
               secureTextEntry={!showPassword}
               value={password}
@@ -101,7 +101,7 @@ export default function LoginScreen() {
             {loading ? (
               <ActivityIndicator color="white" />
             ) : (
-              <Text className="text-white text-base font-semibold">{t('login.signIn')}</Text>
+              <Text className="text-white text-base font-semibold">{dictionary.login.signIn}</Text>
             )}
           </TouchableOpacity>
 

@@ -13,29 +13,31 @@ type MenuItem = {
 };
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
 
   const items: MenuItem[] = useMemo(
     () => [
       {
-        title: t('settings.activityLog'),
-        description: t('settings.activityLogDesc'),
+        title: dictionary.settings.activityLog,
+        description: dictionary.settings.activityLogDesc,
         icon: 'time-outline',
         route: '/(admin)/activity',
       },
       {
-        title: t('settings.profile'),
-        description: t('settings.profileDesc'),
+        title: dictionary.settings.profile,
+        description: dictionary.settings.profileDesc,
         icon: 'person-outline',
         route: '/(admin)/profile',
       },
     ],
-    [t]
+    [dictionary]
   );
 
   return (
     <View className="flex-1 bg-gray-50">
-      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">{t('settings.title')}</Text>
+      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">
+        {dictionary.settings.title}
+      </Text>
       <View className="mx-4 bg-white rounded-xl overflow-hidden border border-gray-100">
         {items.map((item, index) => (
           <Pressable

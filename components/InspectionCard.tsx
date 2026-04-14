@@ -7,7 +7,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { format, useTranslation } from '@/hooks/useTranslation';
 import type { Inspection } from '@/types/api';
 
 interface InspectionCardProps {
@@ -27,7 +27,7 @@ export default function InspectionCard({
   style,
   onLayout,
 }: InspectionCardProps) {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
 
   const statusStyles: Record<string, { bg: string; text: string; accent: string }> = {
     scheduled: { bg: 'bg-blue-100', text: 'text-blue-700', accent: '#2563eb' },
@@ -40,6 +40,8 @@ export default function InspectionCard({
     text: 'text-gray-500',
     accent: '#9ca3af',
   };
+
+  const statusMap = dictionary.inspections.status as Record<string, string>;
 
   return (
     <Pressable
@@ -57,33 +59,32 @@ export default function InspectionCard({
       </View>
       {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
       <Text className="mt-1 text-sm text-gray-400">
-        {t('inspectionCard.scheduled', {
+        {format(dictionary.inspectionCard.scheduled, {
           date: new Date(inspection.scheduledDate).toLocaleDateString(),
         })}
       </Text>
       <View className="flex-row flex-wrap gap-y-1 items-center mt-2">
         <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
           <Text className={`${badge.text} text-xs font-medium`}>
-            {t(`inspections.status.${inspection.status}`, {}) ||
-              inspection.status.replace(/_/g, ' ')}
+            {statusMap[inspection.status] ?? inspection.status.replace(/_/g, ' ')}
           </Text>
         </View>
         {inspection.status === 'closed' && inspection.penaltyScore !== null && (
           <Text className="ml-2 text-sm font-medium text-red-600">
-            {t('inspectionCard.penalty', { score: inspection.penaltyScore })}
+            {format(dictionary.inspectionCard.penalty, { score: inspection.penaltyScore })}
           </Text>
         )}
         {inspection.status === 'closed' && inspection.approvedAt && (
           <View className="bg-green-100 rounded-full px-2 py-0.5 ml-2">
             <Text className="text-xs font-medium text-green-700">
-              {t('inspectionCard.approved')}
+              {dictionary.inspectionCard.approved}
             </Text>
           </View>
         )}
         {inspection.status === 'closed' && !inspection.approvedAt && (
           <View className="bg-yellow-100 rounded-full px-2 py-0.5 ml-2">
             <Text className="text-xs font-medium text-yellow-700">
-              {t('inspectionCard.pendingApproval')}
+              {dictionary.inspectionCard.pendingApproval}
             </Text>
           </View>
         )}

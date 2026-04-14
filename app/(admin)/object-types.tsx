@@ -13,12 +13,12 @@ import {
   Switch,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
-import { useTranslation } from '@/hooks/useTranslation';
+import { format, useTranslation } from '@/hooks/useTranslation';
 import { objectTypesService } from '@/services/object-types.service';
 import type { ObjectTypeDef } from '@/types/api';
 
 export default function ObjectTypesScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
   const [types, setTypes] = useState<ObjectTypeDef[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -36,10 +36,10 @@ export default function ObjectTypesScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(t('common.error'), t('objectTypes.errorLoad'));
+        Alert.alert(dictionary.common.error, dictionary.objectTypes.errorLoad);
         setLoading(false);
       });
-  }, [t]);
+  }, [dictionary]);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,11 +50,11 @@ export default function ObjectTypesScreen() {
   const handleCreate = async () => {
     const name = newName.trim().toLowerCase();
     if (!name) {
-      Alert.alert(t('common.validation'), t('objectTypes.nameRequired'));
+      Alert.alert(dictionary.common.validation, dictionary.objectTypes.nameRequired);
       return;
     }
     if (!/^[a-z0-9-]+$/.test(name)) {
-      Alert.alert(t('common.validation'), t('objectTypes.nameFormat'));
+      Alert.alert(dictionary.common.validation, dictionary.objectTypes.nameFormat);
       return;
     }
     setSaving(true);
@@ -64,7 +64,7 @@ export default function ObjectTypesScreen() {
       setShowCreate(false);
       setNewName('');
     } catch {
-      Alert.alert(t('common.error'), t('objectTypes.errorCreate'));
+      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorCreate);
     } finally {
       setSaving(false);
     }
@@ -73,12 +73,12 @@ export default function ObjectTypesScreen() {
   const handleDelete = (type: ObjectTypeDef): Promise<void> =>
     new Promise((resolve, reject) => {
       Alert.alert(
-        t('objectTypes.deleteTitle'),
-        t('objectTypes.deleteMessage', { name: type.name }),
+        dictionary.objectTypes.deleteTitle,
+        format(dictionary.objectTypes.deleteMessage, { name: type.name }),
         [
-          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
           {
-            text: t('common.delete'),
+            text: dictionary.common.delete,
             style: 'destructive',
             onPress: async () => {
               try {
@@ -87,7 +87,7 @@ export default function ObjectTypesScreen() {
                 resolve();
               } catch {
                 reject();
-                Alert.alert(t('common.error'), t('objectTypes.errorDelete'));
+                Alert.alert(dictionary.common.error, dictionary.objectTypes.errorDelete);
               }
             },
           },
@@ -110,7 +110,7 @@ export default function ObjectTypesScreen() {
       setTypes((prev) => prev.map((tp) => (tp.id === updated.id ? updated : tp)));
       setEditType(null);
     } catch {
-      Alert.alert(t('common.error'), t('objectTypes.errorRename'));
+      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorRename);
     } finally {
       setSaving(false);
     }
@@ -121,7 +121,7 @@ export default function ObjectTypesScreen() {
       const updated = await objectTypesService.update(type.id, { isActive: !type.isActive });
       setTypes((prev) => prev.map((tp) => (tp.id === updated.id ? updated : tp)));
     } catch {
-      Alert.alert(t('common.error'), t('objectTypes.errorUpdate'));
+      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorUpdate);
     }
   };
 
@@ -137,10 +137,10 @@ export default function ObjectTypesScreen() {
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
         <Text className="flex-1 text-sm text-gray-500">
-          {t('objectTypes.count', { count: types.length })}
+          {format(dictionary.objectTypes.count, { count: types.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
-          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
+          <Text className="text-white font-semibold">+ {dictionary.common.add}</Text>
         </Pressable>
       </View>
 
@@ -153,14 +153,14 @@ export default function ObjectTypesScreen() {
               <View className="flex-1 mr-2">
                 <Text className="text-base font-medium text-gray-900">{item.name}</Text>
                 {!item.isActive && (
-                  <Text className="text-xs text-red-500 mt-0.5">{t('common.inactive')}</Text>
+                  <Text className="text-xs text-red-500 mt-0.5">{dictionary.common.inactive}</Text>
                 )}
                 <View className="flex-row gap-2 mt-2">
                   <Pressable
                     className="bg-gray-100 rounded px-2 py-1"
                     onPress={() => openRename(item)}
                   >
-                    <Text className="text-xs text-gray-700">{t('common.rename')}</Text>
+                    <Text className="text-xs text-gray-700">{dictionary.common.rename}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -177,7 +177,7 @@ export default function ObjectTypesScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="pricetag-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{t('objectTypes.empty')}</Text>
+            <Text className="text-gray-500 text-base mt-3">{dictionary.objectTypes.empty}</Text>
           </View>
         }
       />
@@ -192,12 +192,14 @@ export default function ObjectTypesScreen() {
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
               <Text className="text-xl font-bold text-gray-900 mb-6">
-                {t('objectTypes.renameType')}
+                {dictionary.objectTypes.renameType}
               </Text>
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {dictionary.objects.name}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
-                placeholder={t('objectTypes.namePlaceholder')}
+                placeholder={dictionary.objectTypes.namePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 value={editName}
@@ -211,11 +213,13 @@ export default function ObjectTypesScreen() {
                 {saving ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('common.save')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {dictionary.common.save}
+                  </Text>
                 )}
               </Pressable>
               <Pressable className="py-3 items-center mt-2" onPress={() => setEditType(null)}>
-                <Text className="text-gray-500">{t('common.cancel')}</Text>
+                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>
@@ -232,19 +236,21 @@ export default function ObjectTypesScreen() {
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
               <Text className="text-xl font-bold text-gray-900 mb-6">
-                {t('objectTypes.newObjectType')}
+                {dictionary.objectTypes.newObjectType}
               </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {dictionary.objects.name}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
-                placeholder={t('objectTypes.namePlaceholder')}
+                placeholder={dictionary.objectTypes.namePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 value={newName}
                 onChangeText={setNewName}
               />
-              <Text className="text-xs text-gray-400 mb-6">{t('objectTypes.nameHint')}</Text>
+              <Text className="text-xs text-gray-400 mb-6">{dictionary.objectTypes.nameHint}</Text>
 
               <Pressable
                 className="bg-blue-600 rounded-lg py-4 items-center"
@@ -255,13 +261,13 @@ export default function ObjectTypesScreen() {
                   <ActivityIndicator color="#ffffff" />
                 ) : (
                   <Text className="text-white font-semibold text-base">
-                    {t('objectTypes.createType')}
+                    {dictionary.objectTypes.createType}
                   </Text>
                 )}
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">{t('common.cancel')}</Text>
+                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>

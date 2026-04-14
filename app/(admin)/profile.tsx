@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/auth/authStore';
 
 export default function AdminProfileScreen() {
   const { refreshToken, clearTokens, role } = useAuthStore();
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
 
@@ -34,29 +34,29 @@ export default function AdminProfileScreen() {
 
   return (
     <View className="flex-1 bg-gray-50 px-6 pt-16">
-      <Text className="text-2xl font-bold text-gray-900 mb-8">{t('profile.title')}</Text>
+      <Text className="text-2xl font-bold text-gray-900 mb-8">{dictionary.profile.title}</Text>
 
       {name ? (
         <View className="bg-gray-100 rounded-xl p-4 mb-4">
-          <Text className="text-sm text-gray-500 mb-1">{t('profile.name')}</Text>
+          <Text className="text-sm text-gray-500 mb-1">{dictionary.profile.name}</Text>
           <Text className="text-base text-gray-900">{name}</Text>
         </View>
       ) : null}
 
       <View className="bg-gray-100 rounded-xl p-4 mb-4">
-        <Text className="text-sm text-gray-500 mb-1">{t('profile.email')}</Text>
+        <Text className="text-sm text-gray-500 mb-1">{dictionary.profile.email}</Text>
         <Text className="text-base text-gray-900">{email}</Text>
       </View>
 
       <View className="bg-gray-100 rounded-xl p-4 mb-8">
-        <Text className="text-sm text-gray-500 mb-1">{t('profile.role')}</Text>
+        <Text className="text-sm text-gray-500 mb-1">{dictionary.profile.role}</Text>
         <Text className="text-base text-gray-900">
-          {role === 'admin' ? t('users.roleAdmin') : t('users.roleInspector')}
+          {role === 'admin' ? dictionary.users.roleAdmin : dictionary.users.roleInspector}
         </Text>
       </View>
 
       <Pressable className="w-full bg-red-600 rounded-xl py-3 items-center" onPress={handleLogout}>
-        <Text className="text-white text-base font-semibold">{t('profile.logout')}</Text>
+        <Text className="text-white text-base font-semibold">{dictionary.profile.logout}</Text>
       </Pressable>
     </View>
   );

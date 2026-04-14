@@ -24,8 +24,8 @@ interface Props {
 }
 
 export default function SwipeableItem({ onDelete, label, itemGap = 12, children }: Props) {
-  const { t } = useTranslation();
-  const displayLabel = label ?? t('swipeable.delete');
+  const { dictionary } = useTranslation();
+  const displayLabel = label ?? dictionary.swipeable.delete;
   const x = useSharedValue(0);
   const itemHeight = useSharedValue(0);
   const heightFraction = useSharedValue(1);

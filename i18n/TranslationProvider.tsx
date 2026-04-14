@@ -6,10 +6,19 @@ import { getDictionary, type Dictionary } from '@/i18n/dictionaries';
 
 const LOCALE_KEY = 'locale';
 
+export function format(template: string, params: Record<string, string | number>): string {
+  let result = template;
+  Object.entries(params).forEach(([k, v]) => {
+    result = result.replace(`{${k}}`, String(v));
+  });
+  return result;
+}
+
 type TranslationContextType = {
-  t: (key: keyof Dictionary, params?: Record<string, string | number>) => string;
+  dictionary: Dictionary;
   locale: string;
   setLocale: (locale: string) => void;
+  format: typeof format;
 };
 
 const TranslationContext = createContext<TranslationContextType | null>(null);
@@ -33,21 +42,8 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
     getDictionary(l).then(setDictionary);
   }, []);
 
-  const t = useCallback(
-    (key: keyof Dictionary, params?: Record<string, string | number>): string => {
-      let value = (dictionary[key] as string) ?? (key as string);
-      if (params) {
-        Object.entries(params).forEach(([k, v]) => {
-          value = value.replace(`{${k}}`, String(v));
-        });
-      }
-      return value;
-    },
-    [dictionary]
-  );
-
   return (
-    <TranslationContext.Provider value={{ t, locale, setLocale }}>
+    <TranslationContext.Provider value={{ dictionary, locale, setLocale, format }}>
       {children}
     </TranslationContext.Provider>
   );

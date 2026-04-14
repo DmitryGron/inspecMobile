@@ -35,27 +35,25 @@ const ACTION_COLORS: Record<string, { bg: string; text: string }> = {
 };
 
 export default function ActivityScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
 
   const ENTITY_TYPE_FILTERS = useMemo(
     () => [
-      { label: t('activity.entityAll'), value: undefined },
-      { label: t('activity.entityInspection'), value: 'inspection' },
-      { label: t('activity.entityObject'), value: 'object' },
-      { label: t('activity.entityUser'), value: 'user' },
-      { label: t('activity.entityPenalty'), value: 'penalty_config' },
+      { label: dictionary.activity.entityAll, value: undefined },
+      { label: dictionary.activity.entityInspection, value: 'inspection' },
+      { label: dictionary.activity.entityObject, value: 'object' },
+      { label: dictionary.activity.entityUser, value: 'user' },
+      { label: dictionary.activity.entityPenalty, value: 'penalty_config' },
     ],
-    [t]
+    [dictionary]
   );
 
   const getActionLabel = useCallback(
     (action: string): string => {
-      const key = `activity.action.${action}`;
-      const translated = t(key);
-      // If t() returned the key itself, fall back to the raw action string
-      return translated !== key ? translated : action;
+      const actionMap = dictionary.activity.action as Record<string, string>;
+      return actionMap[action] ?? action;
     },
-    [t]
+    [dictionary]
   );
 
   const [entries, setEntries] = useState<AuditLogEntry[]>([]);
@@ -179,10 +177,10 @@ export default function ActivityScreen() {
           setShowActorPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500">{t('activity.actor')}</Text>
+        <Text className="text-sm text-gray-500">{dictionary.activity.actor}</Text>
         <View className="flex-row items-center gap-2">
           <Text className="text-sm font-medium text-gray-900">
-            {selectedActor ? selectedActor.email : t('common.all')}
+            {selectedActor ? selectedActor.email : dictionary.common.all}
           </Text>
           {actorFilter && (
             <Pressable
@@ -234,14 +232,14 @@ export default function ActivityScreen() {
         ListHeaderComponent={
           total > 0 ? (
             <Text className="text-xs text-gray-400 px-4 pt-3 pb-1">
-              {t('activity.entries', { count: total })}
+              {dictionary.activity.entries.replace('{count}', String(total))}
             </Text>
           ) : null
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="time-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{t('activity.empty')}</Text>
+            <Text className="text-gray-500 text-base mt-3">{dictionary.activity.empty}</Text>
           </View>
         }
         ListFooterComponent={
@@ -265,11 +263,11 @@ export default function ActivityScreen() {
           <View className="bg-white rounded-t-2xl" style={{ maxHeight: '70%' }}>
             <View className="px-6 pt-6 pb-3">
               <Text className="text-xl font-bold text-gray-900 mb-4">
-                {t('activity.filterByActor')}
+                {dictionary.activity.filterByActor}
               </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
-                placeholder={t('activity.searchUsers')}
+                placeholder={dictionary.activity.searchUsers}
                 placeholderTextColor="#9ca3af"
                 value={actorSearch}
                 onChangeText={setActorSearch}
@@ -288,7 +286,7 @@ export default function ActivityScreen() {
                     setShowActorPicker(false);
                   }}
                 >
-                  <Text className="text-base text-gray-900">{t('activity.allActors')}</Text>
+                  <Text className="text-base text-gray-900">{dictionary.activity.allActors}</Text>
                   {!actorFilter && <Text className="text-blue-600 text-base">✓</Text>}
                 </Pressable>
               }

@@ -13,7 +13,7 @@ import {
   Switch,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
-import { useTranslation } from '@/hooks/useTranslation';
+import { format, useTranslation } from '@/hooks/useTranslation';
 import { penaltyConfigService } from '@/services/penalty-config.service';
 import type { PenaltyConfig } from '@/types/api';
 
@@ -22,7 +22,7 @@ function formatLabel(name: string): string {
 }
 
 export default function PenaltyConfigScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
   const [configs, setConfigs] = useState<PenaltyConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -48,10 +48,10 @@ export default function PenaltyConfigScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(t('common.error'), t('penalty.errorLoad'));
+        Alert.alert(dictionary.common.error, dictionary.penalty.errorLoad);
         setLoading(false);
       });
-  }, [t]);
+  }, [dictionary]);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,7 +63,7 @@ export default function PenaltyConfigScreen() {
     const raw = drafts[itemType];
     const value = parseInt(raw, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert(t('common.validation'), t('penalty.weightValidation'));
+      Alert.alert(dictionary.common.validation, dictionary.penalty.weightValidation);
       return;
     }
     setSaving((prev) => ({ ...prev, [itemType]: true }));
@@ -71,7 +71,7 @@ export default function PenaltyConfigScreen() {
       const updated = await penaltyConfigService.update(itemType, { weight: value });
       setConfigs((prev) => prev.map((c) => (c.itemType === itemType ? updated : c)));
     } catch {
-      Alert.alert(t('common.error'), t('penalty.errorSave'));
+      Alert.alert(dictionary.common.error, dictionary.penalty.errorSave);
     } finally {
       setSaving((prev) => ({ ...prev, [itemType]: false }));
     }
@@ -84,19 +84,19 @@ export default function PenaltyConfigScreen() {
       });
       setConfigs((prev) => prev.map((c) => (c.itemType === config.itemType ? updated : c)));
     } catch {
-      Alert.alert(t('common.error'), t('penalty.errorUpdate'));
+      Alert.alert(dictionary.common.error, dictionary.penalty.errorUpdate);
     }
   };
 
   const handleCreate = async () => {
     const name = newItemType.trim().toLowerCase();
     if (!name || !/^[a-z0-9_]+$/.test(name)) {
-      Alert.alert(t('common.validation'), t('penalty.typeNameValidation'));
+      Alert.alert(dictionary.common.validation, dictionary.penalty.typeNameValidation);
       return;
     }
     const value = parseInt(newWeight, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert(t('common.validation'), t('penalty.weightValidation'));
+      Alert.alert(dictionary.common.validation, dictionary.penalty.weightValidation);
       return;
     }
     setAddSaving(true);
@@ -108,7 +108,7 @@ export default function PenaltyConfigScreen() {
       setNewItemType('');
       setNewWeight('');
     } catch {
-      Alert.alert(t('common.error'), t('penalty.errorCreate'));
+      Alert.alert(dictionary.common.error, dictionary.penalty.errorCreate);
     } finally {
       setAddSaving(false);
     }
@@ -117,12 +117,12 @@ export default function PenaltyConfigScreen() {
   const handleDelete = (itemType: string): Promise<void> =>
     new Promise((resolve, reject) => {
       Alert.alert(
-        t('penalty.deleteTitle'),
-        t('penalty.deleteMessage', { name: formatLabel(itemType) }),
+        dictionary.penalty.deleteTitle,
+        format(dictionary.penalty.deleteMessage, { name: formatLabel(itemType) }),
         [
-          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
           {
-            text: t('common.delete'),
+            text: dictionary.common.delete,
             style: 'destructive',
             onPress: async () => {
               try {
@@ -136,7 +136,7 @@ export default function PenaltyConfigScreen() {
                 resolve();
               } catch {
                 reject();
-                Alert.alert(t('common.error'), t('penalty.errorDelete'));
+                Alert.alert(dictionary.common.error, dictionary.penalty.errorDelete);
               }
             },
           },
@@ -156,10 +156,10 @@ export default function PenaltyConfigScreen() {
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
         <Text className="flex-1 text-sm text-gray-500">
-          {t('penalty.count', { count: configs.length })}
+          {format(dictionary.penalty.count, { count: configs.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowAdd(true)}>
-          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
+          <Text className="text-white font-semibold">+ {dictionary.common.add}</Text>
         </Pressable>
       </View>
 
@@ -168,12 +168,14 @@ export default function PenaltyConfigScreen() {
         keyExtractor={(item) => item.itemType}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
         ListHeaderComponent={
-          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">{t('penalty.description')}</Text>
+          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">
+            {dictionary.penalty.description}
+          </Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="scale-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{t('penalty.empty')}</Text>
+            <Text className="text-gray-500 text-base mt-3">{dictionary.penalty.empty}</Text>
           </View>
         }
         renderItem={({ item: config }) => {
@@ -195,7 +197,7 @@ export default function PenaltyConfigScreen() {
                 <View className="flex-row items-center justify-between mt-3">
                   <View className="flex-row items-center gap-2">
                     <Text className="text-xs text-gray-500">
-                      {config.isActive ? t('common.active') : t('common.inactive')}
+                      {config.isActive ? dictionary.common.active : dictionary.common.inactive}
                     </Text>
                     <Switch
                       value={config.isActive}
@@ -229,7 +231,7 @@ export default function PenaltyConfigScreen() {
                         <Text
                           className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
                         >
-                          {t('common.save')}
+                          {dictionary.common.save}
                         </Text>
                       )}
                     </Pressable>
@@ -250,30 +252,34 @@ export default function PenaltyConfigScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowAdd(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">{t('penalty.newItem')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">
+                {dictionary.penalty.newItem}
+              </Text>
 
               <Text className="text-sm font-medium text-gray-700 mb-1">
-                {t('penalty.typeName')}
+                {dictionary.penalty.typeName}
               </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
-                placeholder={t('penalty.typeNamePlaceholder')}
+                placeholder={dictionary.penalty.typeNamePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={newItemType}
                 onChangeText={setNewItemType}
               />
-              <Text className="text-xs text-gray-400 mb-4">{t('penalty.typeNameHint')}</Text>
+              <Text className="text-xs text-gray-400 mb-4">{dictionary.penalty.typeNameHint}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('penalty.weight')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {dictionary.penalty.weight}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
                 keyboardType="number-pad"
                 value={newWeight}
                 onChangeText={setNewWeight}
                 maxLength={3}
-                placeholder={t('penalty.weightPlaceholder')}
+                placeholder={dictionary.penalty.weightPlaceholder}
                 placeholderTextColor="#9ca3af"
               />
 
@@ -285,11 +291,13 @@ export default function PenaltyConfigScreen() {
                 {addSaving ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('common.create')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {dictionary.common.create}
+                  </Text>
                 )}
               </Pressable>
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowAdd(false)}>
-                <Text className="text-gray-500">{t('common.cancel')}</Text>
+                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>

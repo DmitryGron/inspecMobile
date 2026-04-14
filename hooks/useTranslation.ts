@@ -1,1 +1,1 @@
-export { useTranslation } from '@/i18n/TranslationProvider';
+export { useTranslation, format } from '@/i18n/TranslationProvider';

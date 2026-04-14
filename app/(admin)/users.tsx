@@ -14,14 +14,14 @@ import {
   RefreshControl,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
-import { useTranslation } from '@/hooks/useTranslation';
+import { format, useTranslation } from '@/hooks/useTranslation';
 import { usersService } from '@/services/users.service';
 import type { User, UserRole } from '@/types/api';
 
 const PAGE_SIZE = 20;
 
 export default function AdminUsersScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -43,10 +43,10 @@ export default function AdminUsersScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(t('common.error'), t('users.errorLoad'));
+        Alert.alert(dictionary.common.error, dictionary.users.errorLoad);
         setLoading(false);
       });
-  }, [t]);
+  }, [dictionary]);
 
   useFocusEffect(
     useCallback(() => {
@@ -80,11 +80,11 @@ export default function AdminUsersScreen() {
 
   const handleCreate = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(t('common.validation'), t('users.emailPasswordRequired'));
+      Alert.alert(dictionary.common.validation, dictionary.users.emailPasswordRequired);
       return;
     }
     if (password.length < 8) {
-      Alert.alert(t('common.validation'), t('users.passwordMinLength'));
+      Alert.alert(dictionary.common.validation, dictionary.users.passwordMinLength);
       return;
     }
     setSaving(true);
@@ -96,7 +96,7 @@ export default function AdminUsersScreen() {
       setRole('user');
       fetchUsers();
     } catch {
-      Alert.alert(t('common.error'), t('users.errorCreate'));
+      Alert.alert(dictionary.common.error, dictionary.users.errorCreate);
     } finally {
       setSaving(false);
     }
@@ -107,48 +107,56 @@ export default function AdminUsersScreen() {
       const updated = await usersService.update(user.id, { isActive: !user.isActive });
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     } catch {
-      Alert.alert(t('common.error'), t('users.errorUpdate'));
+      Alert.alert(dictionary.common.error, dictionary.users.errorUpdate);
     }
   };
 
   const handleToggleRole = async (user: User) => {
     const newRole: UserRole = user.role === 'admin' ? 'user' : 'admin';
-    const label = newRole === 'admin' ? t('users.roleAdmin') : t('users.roleInspector');
-    Alert.alert(t('users.changeRole'), t('users.makeRole', { email: user.email, role: label }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('users.makeRoleButton', { role: label }),
-        onPress: async () => {
-          try {
-            const updated = await usersService.update(user.id, { role: newRole });
-            setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
-          } catch {
-            Alert.alert(t('common.error'), t('users.errorRole'));
-          }
+    const label = newRole === 'admin' ? dictionary.users.roleAdmin : dictionary.users.roleInspector;
+    Alert.alert(
+      dictionary.users.changeRole,
+      format(dictionary.users.makeRole, { email: user.email, role: label }),
+      [
+        { text: dictionary.common.cancel, style: 'cancel' },
+        {
+          text: format(dictionary.users.makeRoleButton, { role: label }),
+          onPress: async () => {
+            try {
+              const updated = await usersService.update(user.id, { role: newRole });
+              setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+            } catch {
+              Alert.alert(dictionary.common.error, dictionary.users.errorRole);
+            }
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const handleDelete = (user: User): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert(t('users.removeTitle'), t('users.removeMessage', { email: user.email }), [
-        { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
-        {
-          text: t('common.remove'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await usersService.delete(user.id);
-              setUsers((prev) => prev.filter((u) => u.id !== user.id));
-              resolve();
-            } catch {
-              reject();
-              Alert.alert(t('common.error'), t('users.errorRemove'));
-            }
+      Alert.alert(
+        dictionary.users.removeTitle,
+        format(dictionary.users.removeMessage, { email: user.email }),
+        [
+          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
+          {
+            text: dictionary.common.remove,
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await usersService.delete(user.id);
+                setUsers((prev) => prev.filter((u) => u.id !== user.id));
+                resolve();
+              } catch {
+                reject();
+                Alert.alert(dictionary.common.error, dictionary.users.errorRemove);
+              }
+            },
           },
-        },
-      ]);
+        ]
+      );
     });
 
   if (loading) {
@@ -163,10 +171,10 @@ export default function AdminUsersScreen() {
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center justify-between">
         <Text className="text-lg font-bold text-gray-900">
-          {t('users.title', { count: users.length })}
+          {format(dictionary.users.title, { count: users.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
-          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
+          <Text className="text-white font-semibold">+ {dictionary.common.add}</Text>
         </Pressable>
       </View>
 
@@ -174,7 +182,7 @@ export default function AdminUsersScreen() {
         data={users}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <SwipeableItem onDelete={() => handleDelete(item)} label={t('common.remove')}>
+          <SwipeableItem onDelete={() => handleDelete(item)} label={dictionary.common.remove}>
             <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
@@ -194,13 +202,16 @@ export default function AdminUsersScreen() {
                       <Text
                         className={`text-xs font-medium ${item.role === 'admin' ? 'text-purple-700' : 'text-blue-700'}`}
                       >
-                        {item.role === 'admin' ? t('users.roleAdmin') : t('users.roleInspector')} ↕
+                        {item.role === 'admin'
+                          ? dictionary.users.roleAdmin
+                          : dictionary.users.roleInspector}{' '}
+                        ↕
                       </Text>
                     </Pressable>
                     {!item.isActive && (
                       <View className="bg-red-100 rounded-full px-2 py-0.5">
                         <Text className="text-red-700 text-xs font-medium">
-                          {t('common.inactive')}
+                          {dictionary.common.inactive}
                         </Text>
                       </View>
                     )}
@@ -225,7 +236,7 @@ export default function AdminUsersScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="people-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{t('users.empty')}</Text>
+            <Text className="text-gray-500 text-base mt-3">{dictionary.users.empty}</Text>
           </View>
         }
         ListFooterComponent={
@@ -246,12 +257,16 @@ export default function AdminUsersScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">{t('users.newUser')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">
+                {dictionary.users.newUser}
+              </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('users.email')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {dictionary.users.email}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder={t('users.emailPlaceholder')}
+                placeholder={dictionary.users.emailPlaceholder}
                 placeholderTextColor="#9ca3af"
                 value={email}
                 onChangeText={setEmail}
@@ -259,24 +274,28 @@ export default function AdminUsersScreen() {
                 keyboardType="email-address"
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('users.password')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {dictionary.users.password}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder={t('users.passwordPlaceholder')}
+                placeholder={dictionary.users.passwordPlaceholder}
                 placeholderTextColor="#9ca3af"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-2">{t('users.role')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-2">
+                {dictionary.users.role}
+              </Text>
               <View className="flex-row gap-3 mb-6">
                 <Pressable
                   className={`flex-1 rounded-lg py-3 items-center ${role === 'user' ? 'bg-blue-600' : 'bg-gray-200'}`}
                   onPress={() => setRole('user')}
                 >
                   <Text className={role === 'user' ? 'text-white font-semibold' : 'text-gray-700'}>
-                    {t('users.roleInspector')}
+                    {dictionary.users.roleInspector}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -284,7 +303,7 @@ export default function AdminUsersScreen() {
                   onPress={() => setRole('admin')}
                 >
                   <Text className={role === 'admin' ? 'text-white font-semibold' : 'text-gray-700'}>
-                    {t('users.roleAdmin')}
+                    {dictionary.users.roleAdmin}
                   </Text>
                 </Pressable>
               </View>
@@ -298,13 +317,13 @@ export default function AdminUsersScreen() {
                   <ActivityIndicator color="#ffffff" />
                 ) : (
                   <Text className="text-white font-semibold text-base">
-                    {t('users.createUser')}
+                    {dictionary.users.createUser}
                   </Text>
                 )}
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">{t('common.cancel')}</Text>
+                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>

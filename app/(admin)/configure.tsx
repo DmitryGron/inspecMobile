@@ -13,29 +13,31 @@ type MenuItem = {
 };
 
 export default function ConfigureScreen() {
-  const { t } = useTranslation();
+  const { dictionary } = useTranslation();
 
   const items: MenuItem[] = useMemo(
     () => [
       {
-        title: t('configure.objectTypes'),
-        description: t('configure.objectTypesDesc'),
+        title: dictionary.configure.objectTypes,
+        description: dictionary.configure.objectTypesDesc,
         icon: 'pricetag-outline',
         route: '/(admin)/object-types',
       },
       {
-        title: t('configure.penaltyConfig'),
-        description: t('configure.penaltyConfigDesc'),
+        title: dictionary.configure.penaltyConfig,
+        description: dictionary.configure.penaltyConfigDesc,
         icon: 'scale-outline',
         route: '/(admin)/penalty-config',
       },
     ],
-    [t]
+    [dictionary]
   );
 
   return (
     <View className="flex-1 bg-gray-50">
-      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">{t('configure.title')}</Text>
+      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">
+        {dictionary.configure.title}
+      </Text>
       <View className="mx-4 bg-white rounded-xl overflow-hidden border border-gray-100">
         {items.map((item, index) => (
           <Pressable
