@@ -14,12 +14,14 @@ import {
   RefreshControl,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
+import { useTranslation } from '@/hooks/useTranslation';
 import { usersService } from '@/services/users.service';
 import type { User, UserRole } from '@/types/api';
 
 const PAGE_SIZE = 20;
 
 export default function AdminUsersScreen() {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -37,15 +39,14 @@ export default function AdminUsersScreen() {
       .list(PAGE_SIZE, 0)
       .then((data) => {
         setUsers(data);
-
         setHasMore(data.length >= PAGE_SIZE);
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert('Error', 'Failed to load users.');
+        Alert.alert(t('common.error'), t('users.errorLoad'));
         setLoading(false);
       });
-  }, []);
+  }, [t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -59,7 +60,6 @@ export default function AdminUsersScreen() {
       .list(PAGE_SIZE, 0)
       .then((data) => {
         setUsers(data);
-
         setRefreshing(false);
       })
       .catch(() => setRefreshing(false));
@@ -80,11 +80,11 @@ export default function AdminUsersScreen() {
 
   const handleCreate = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Validation', 'Email and password are required.');
+      Alert.alert(t('common.validation'), t('users.emailPasswordRequired'));
       return;
     }
     if (password.length < 8) {
-      Alert.alert('Validation', 'Password must be at least 8 characters.');
+      Alert.alert(t('common.validation'), t('users.passwordMinLength'));
       return;
     }
     setSaving(true);
@@ -96,7 +96,7 @@ export default function AdminUsersScreen() {
       setRole('user');
       fetchUsers();
     } catch {
-      Alert.alert('Error', 'Failed to create user. Email may already exist.');
+      Alert.alert(t('common.error'), t('users.errorCreate'));
     } finally {
       setSaving(false);
     }
@@ -107,23 +107,23 @@ export default function AdminUsersScreen() {
       const updated = await usersService.update(user.id, { isActive: !user.isActive });
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     } catch {
-      Alert.alert('Error', 'Failed to update user.');
+      Alert.alert(t('common.error'), t('users.errorUpdate'));
     }
   };
 
   const handleToggleRole = async (user: User) => {
     const newRole: UserRole = user.role === 'admin' ? 'user' : 'admin';
-    const label = newRole === 'admin' ? 'Admin' : 'Inspector';
-    Alert.alert('Change Role', `Make ${user.email} a ${label}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    const label = newRole === 'admin' ? t('users.roleAdmin') : t('users.roleInspector');
+    Alert.alert(t('users.changeRole'), t('users.makeRole', { email: user.email, role: label }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: `Make ${label}`,
+        text: t('users.makeRoleButton', { role: label }),
         onPress: async () => {
           try {
             const updated = await usersService.update(user.id, { role: newRole });
             setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
           } catch {
-            Alert.alert('Error', 'Failed to update role.');
+            Alert.alert(t('common.error'), t('users.errorRole'));
           }
         },
       },
@@ -132,26 +132,27 @@ export default function AdminUsersScreen() {
 
   const handleDelete = (user: User): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert('Remove User', `Remove ${user.email}? This cannot be undone.`, [
-        { text: 'Cancel', style: 'cancel', onPress: () => reject() },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await usersService.delete(user.id);
-              setUsers((prev) => prev.filter((u) => u.id !== user.id));
-              resolve();
-            } catch {
-              reject();
-              Alert.alert(
-                'Error',
-                'Failed to remove user. They may have existing inspections — deactivate instead.'
-              );
-            }
+      Alert.alert(
+        t('users.removeTitle'),
+        t('users.removeMessage', { email: user.email }),
+        [
+          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+          {
+            text: t('common.remove'),
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await usersService.delete(user.id);
+                setUsers((prev) => prev.filter((u) => u.id !== user.id));
+                resolve();
+              } catch {
+                reject();
+                Alert.alert(t('common.error'), t('users.errorRemove'));
+              }
+            },
           },
-        },
-      ]);
+        ]
+      );
     });
 
   if (loading) {
@@ -165,9 +166,9 @@ export default function AdminUsersScreen() {
   return (
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-gray-900">{users.length} users</Text>
+        <Text className="text-lg font-bold text-gray-900">{t('users.title', { count: users.length })}</Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
-          <Text className="text-white font-semibold">+ Add</Text>
+          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
         </Pressable>
       </View>
 
@@ -175,7 +176,7 @@ export default function AdminUsersScreen() {
         data={users}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <SwipeableItem onDelete={() => handleDelete(item)} label="Remove">
+          <SwipeableItem onDelete={() => handleDelete(item)} label={t('common.remove')}>
             <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
@@ -195,12 +196,12 @@ export default function AdminUsersScreen() {
                       <Text
                         className={`text-xs font-medium ${item.role === 'admin' ? 'text-purple-700' : 'text-blue-700'}`}
                       >
-                        {item.role === 'admin' ? 'Admin' : 'Inspector'} ↕
+                        {item.role === 'admin' ? t('users.roleAdmin') : t('users.roleInspector')} ↕
                       </Text>
                     </Pressable>
                     {!item.isActive && (
                       <View className="bg-red-100 rounded-full px-2 py-0.5">
-                        <Text className="text-red-700 text-xs font-medium">Inactive</Text>
+                        <Text className="text-red-700 text-xs font-medium">{t('common.inactive')}</Text>
                       </View>
                     )}
                   </View>
@@ -224,7 +225,7 @@ export default function AdminUsersScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="people-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No users found</Text>
+            <Text className="text-gray-500 text-base mt-3">{t('users.empty')}</Text>
           </View>
         }
         ListFooterComponent={
@@ -245,12 +246,12 @@ export default function AdminUsersScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">New User</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">{t('users.newUser')}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Email</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('users.email')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="user@example.com"
+                placeholder={t('users.emailPlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={email}
                 onChangeText={setEmail}
@@ -258,24 +259,24 @@ export default function AdminUsersScreen() {
                 keyboardType="email-address"
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Password</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('users.password')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="Minimum 8 characters"
+                placeholder={t('users.passwordPlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-2">Role</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-2">{t('users.role')}</Text>
               <View className="flex-row gap-3 mb-6">
                 <Pressable
                   className={`flex-1 rounded-lg py-3 items-center ${role === 'user' ? 'bg-blue-600' : 'bg-gray-200'}`}
                   onPress={() => setRole('user')}
                 >
                   <Text className={role === 'user' ? 'text-white font-semibold' : 'text-gray-700'}>
-                    Inspector
+                    {t('users.roleInspector')}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -283,7 +284,7 @@ export default function AdminUsersScreen() {
                   onPress={() => setRole('admin')}
                 >
                   <Text className={role === 'admin' ? 'text-white font-semibold' : 'text-gray-700'}>
-                    Admin
+                    {t('users.roleAdmin')}
                   </Text>
                 </Pressable>
               </View>
@@ -296,12 +297,12 @@ export default function AdminUsersScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">Create User</Text>
+                  <Text className="text-white font-semibold text-base">{t('users.createUser')}</Text>
                 )}
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">Cancel</Text>
+                <Text className="text-gray-500">{t('common.cancel')}</Text>
               </Pressable>
             </View>
           </Pressable>

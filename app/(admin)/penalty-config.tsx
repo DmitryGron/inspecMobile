@@ -13,6 +13,7 @@ import {
   Switch,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
+import { useTranslation } from '@/hooks/useTranslation';
 import { penaltyConfigService } from '@/services/penalty-config.service';
 import type { PenaltyConfig } from '@/types/api';
 
@@ -21,6 +22,7 @@ function formatLabel(name: string): string {
 }
 
 export default function PenaltyConfigScreen() {
+  const { t } = useTranslation();
   const [configs, setConfigs] = useState<PenaltyConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -46,10 +48,10 @@ export default function PenaltyConfigScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert('Error', 'Failed to load penalty config.');
+        Alert.alert(t('common.error'), t('penalty.errorLoad'));
         setLoading(false);
       });
-  }, []);
+  }, [t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -61,7 +63,7 @@ export default function PenaltyConfigScreen() {
     const raw = drafts[itemType];
     const value = parseInt(raw, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert('Validation', 'Weight must be an integer between 0 and 100.');
+      Alert.alert(t('common.validation'), t('penalty.weightValidation'));
       return;
     }
     setSaving((prev) => ({ ...prev, [itemType]: true }));
@@ -69,7 +71,7 @@ export default function PenaltyConfigScreen() {
       const updated = await penaltyConfigService.update(itemType, { weight: value });
       setConfigs((prev) => prev.map((c) => (c.itemType === itemType ? updated : c)));
     } catch {
-      Alert.alert('Error', 'Failed to save weight.');
+      Alert.alert(t('common.error'), t('penalty.errorSave'));
     } finally {
       setSaving((prev) => ({ ...prev, [itemType]: false }));
     }
@@ -82,19 +84,19 @@ export default function PenaltyConfigScreen() {
       });
       setConfigs((prev) => prev.map((c) => (c.itemType === config.itemType ? updated : c)));
     } catch {
-      Alert.alert('Error', 'Failed to update status.');
+      Alert.alert(t('common.error'), t('penalty.errorUpdate'));
     }
   };
 
   const handleCreate = async () => {
     const name = newItemType.trim().toLowerCase();
     if (!name || !/^[a-z0-9_]+$/.test(name)) {
-      Alert.alert('Validation', 'Type name must be lowercase letters, digits, or underscores.');
+      Alert.alert(t('common.validation'), t('penalty.typeNameValidation'));
       return;
     }
     const value = parseInt(newWeight, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert('Validation', 'Weight must be an integer between 0 and 100.');
+      Alert.alert(t('common.validation'), t('penalty.weightValidation'));
       return;
     }
     setAddSaving(true);
@@ -106,7 +108,7 @@ export default function PenaltyConfigScreen() {
       setNewItemType('');
       setNewWeight('');
     } catch {
-      Alert.alert('Error', 'Failed to create penalty config. The item type may already exist.');
+      Alert.alert(t('common.error'), t('penalty.errorCreate'));
     } finally {
       setAddSaving(false);
     }
@@ -114,28 +116,32 @@ export default function PenaltyConfigScreen() {
 
   const handleDelete = (itemType: string): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert('Delete Config', `Delete penalty config for "${formatLabel(itemType)}"?`, [
-        { text: 'Cancel', style: 'cancel', onPress: () => reject() },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await penaltyConfigService.remove(itemType);
-              setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
-              setDrafts((prev) => {
-                const next = { ...prev };
-                delete next[itemType];
-                return next;
-              });
-              resolve();
-            } catch {
-              reject();
-              Alert.alert('Error', 'Failed to delete penalty config.');
-            }
+      Alert.alert(
+        t('penalty.deleteTitle'),
+        t('penalty.deleteMessage', { name: formatLabel(itemType) }),
+        [
+          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+          {
+            text: t('common.delete'),
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await penaltyConfigService.remove(itemType);
+                setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
+                setDrafts((prev) => {
+                  const next = { ...prev };
+                  delete next[itemType];
+                  return next;
+                });
+                resolve();
+              } catch {
+                reject();
+                Alert.alert(t('common.error'), t('penalty.errorDelete'));
+              }
+            },
           },
-        },
-      ]);
+        ]
+      );
     });
 
   if (loading) {
@@ -150,10 +156,10 @@ export default function PenaltyConfigScreen() {
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
         <Text className="flex-1 text-sm text-gray-500">
-          {configs.length} item{configs.length !== 1 ? 's' : ''}
+          {t('penalty.count', { count: configs.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowAdd(true)}>
-          <Text className="text-white font-semibold">+ Add</Text>
+          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
         </Pressable>
       </View>
 
@@ -163,14 +169,13 @@ export default function PenaltyConfigScreen() {
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
         ListHeaderComponent={
           <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">
-            Each item type has a penalty weight (0–100). A "bad" rating deducts that weight from the
-            inspection score. Active types are added to new inspections automatically.
+            {t('penalty.description')}
           </Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="scale-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No checklist item types defined</Text>
+            <Text className="text-gray-500 text-base mt-3">{t('penalty.empty')}</Text>
           </View>
         }
         renderItem={({ item: config }) => {
@@ -192,7 +197,7 @@ export default function PenaltyConfigScreen() {
                 <View className="flex-row items-center justify-between mt-3">
                   <View className="flex-row items-center gap-2">
                     <Text className="text-xs text-gray-500">
-                      {config.isActive ? 'Active' : 'Inactive'}
+                      {config.isActive ? t('common.active') : t('common.inactive')}
                     </Text>
                     <Switch
                       value={config.isActive}
@@ -226,7 +231,7 @@ export default function PenaltyConfigScreen() {
                         <Text
                           className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
                         >
-                          Save
+                          {t('common.save')}
                         </Text>
                       )}
                     </Pressable>
@@ -247,12 +252,12 @@ export default function PenaltyConfigScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowAdd(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">New Checklist Item Type</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">{t('penalty.newItem')}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Type Name</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('penalty.typeName')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
-                placeholder="e.g. temperature_check"
+                placeholder={t('penalty.typeNamePlaceholder')}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -260,17 +265,17 @@ export default function PenaltyConfigScreen() {
                 onChangeText={setNewItemType}
               />
               <Text className="text-xs text-gray-400 mb-4">
-                Lowercase letters, digits, and underscores only
+                {t('penalty.typeNameHint')}
               </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Weight (0–100)</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('penalty.weight')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
                 keyboardType="number-pad"
                 value={newWeight}
                 onChangeText={setNewWeight}
                 maxLength={3}
-                placeholder="e.g. 20"
+                placeholder={t('penalty.weightPlaceholder')}
                 placeholderTextColor="#9ca3af"
               />
 
@@ -282,11 +287,11 @@ export default function PenaltyConfigScreen() {
                 {addSaving ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">Create</Text>
+                  <Text className="text-white font-semibold text-base">{t('common.create')}</Text>
                 )}
               </Pressable>
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowAdd(false)}>
-                <Text className="text-gray-500">Cancel</Text>
+                <Text className="text-gray-500">{t('common.cancel')}</Text>
               </Pressable>
             </View>
           </Pressable>

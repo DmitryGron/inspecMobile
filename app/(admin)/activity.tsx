@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,25 +13,12 @@ import {
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { useTranslation } from '@/hooks/useTranslation';
 import { auditLogService } from '@/services/audit-log.service';
 import { usersService } from '@/services/users.service';
 import type { AuditLogEntry, User } from '@/types/api';
 
 const PAGE_SIZE = 50;
-
-const ACTION_LABELS: Record<string, string> = {
-  INSPECTION_APPROVED: 'Approved inspection',
-  INSPECTION_UNAPPROVED: 'Unapproved inspection',
-  INSPECTION_CLOSED: 'Closed inspection',
-  INSPECTION_REOPENED: 'Reopened inspection',
-  INSPECTION_DELETED: 'Deleted inspection',
-  OBJECT_DELETED: 'Deleted object',
-  OBJECT_TYPE_DELETED: 'Deleted object type',
-  USER_CREATED: 'Created user',
-  USER_DELETED: 'Deleted user',
-  USER_ROLE_CHANGED: 'Changed user role',
-  PENALTY_WEIGHT_UPDATED: 'Updated penalty weight',
-};
 
 const ACTION_COLORS: Record<string, { bg: string; text: string }> = {
   INSPECTION_APPROVED: { bg: 'bg-green-100', text: 'text-green-700' },
@@ -48,6 +35,29 @@ const ACTION_COLORS: Record<string, { bg: string; text: string }> = {
 };
 
 export default function ActivityScreen() {
+  const { t } = useTranslation();
+
+  const ENTITY_TYPE_FILTERS = useMemo(
+    () => [
+      { label: t('activity.entityAll'), value: undefined },
+      { label: t('activity.entityInspection'), value: 'inspection' },
+      { label: t('activity.entityObject'), value: 'object' },
+      { label: t('activity.entityUser'), value: 'user' },
+      { label: t('activity.entityPenalty'), value: 'penalty_config' },
+    ],
+    [t]
+  );
+
+  const getActionLabel = useCallback(
+    (action: string): string => {
+      const key = `activity.action.${action}`;
+      const translated = t(key);
+      // If t() returned the key itself, fall back to the raw action string
+      return translated !== key ? translated : action;
+    },
+    [t]
+  );
+
   const [entries, setEntries] = useState<AuditLogEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -128,14 +138,6 @@ export default function ActivityScreen() {
       )
     : users;
 
-  const ENTITY_TYPE_FILTERS = [
-    { label: 'All', value: undefined },
-    { label: 'Inspection', value: 'inspection' },
-    { label: 'Object', value: 'object' },
-    { label: 'User', value: 'user' },
-    { label: 'Penalty', value: 'penalty_config' },
-  ];
-
   if (loading) {
     return (
       <View className="flex-1 bg-gray-50 items-center justify-center">
@@ -177,10 +179,10 @@ export default function ActivityScreen() {
           setShowActorPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500">Actor</Text>
+        <Text className="text-sm text-gray-500">{t('activity.actor')}</Text>
         <View className="flex-row items-center gap-2">
           <Text className="text-sm font-medium text-gray-900">
-            {selectedActor ? selectedActor.email : 'All'}
+            {selectedActor ? selectedActor.email : t('common.all')}
           </Text>
           {actorFilter && (
             <Pressable
@@ -201,7 +203,7 @@ export default function ActivityScreen() {
         data={entries}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => {
-          const label = ACTION_LABELS[item.action] ?? item.action;
+          const label = getActionLabel(item.action);
           const colors = ACTION_COLORS[item.action] ?? { bg: 'bg-gray-100', text: 'text-gray-600' };
           return (
             <View className="bg-white rounded-lg p-4 mb-2 mx-4 shadow-sm border border-gray-100">
@@ -231,13 +233,15 @@ export default function ActivityScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           total > 0 ? (
-            <Text className="text-xs text-gray-400 px-4 pt-3 pb-1">{total} entries</Text>
+            <Text className="text-xs text-gray-400 px-4 pt-3 pb-1">
+              {t('activity.entries', { count: total })}
+            </Text>
           ) : null
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="time-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No activity found</Text>
+            <Text className="text-gray-500 text-base mt-3">{t('activity.empty')}</Text>
           </View>
         }
         ListFooterComponent={
@@ -260,10 +264,10 @@ export default function ActivityScreen() {
         <View className="flex-1 justify-end bg-black/50">
           <View className="bg-white rounded-t-2xl" style={{ maxHeight: '70%' }}>
             <View className="px-6 pt-6 pb-3">
-              <Text className="text-xl font-bold text-gray-900 mb-4">Filter by Actor</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-4">{t('activity.filterByActor')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
-                placeholder="Search users..."
+                placeholder={t('activity.searchUsers')}
                 placeholderTextColor="#9ca3af"
                 value={actorSearch}
                 onChangeText={setActorSearch}
@@ -282,7 +286,7 @@ export default function ActivityScreen() {
                     setShowActorPicker(false);
                   }}
                 >
-                  <Text className="text-base text-gray-900">All Actors</Text>
+                  <Text className="text-base text-gray-900">{t('activity.allActors')}</Text>
                   {!actorFilter && <Text className="text-blue-600 text-base">✓</Text>}
                 </Pressable>
               }

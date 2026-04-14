@@ -1,6 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
+
+import { useTranslation } from '@/hooks/useTranslation';
 
 type MenuItem = {
   title: string;
@@ -9,31 +12,36 @@ type MenuItem = {
   route: string;
 };
 
-const ITEMS: MenuItem[] = [
-  {
-    title: 'Object Types',
-    description: 'Manage categories for inspectable objects',
-    icon: 'pricetag-outline',
-    route: '/(admin)/object-types',
-  },
-  {
-    title: 'Penalty Config',
-    description: 'Set weights for checklist item violations',
-    icon: 'scale-outline',
-    route: '/(admin)/penalty-config',
-  },
-];
-
 export default function ConfigureScreen() {
+  const { t } = useTranslation();
+
+  const items: MenuItem[] = useMemo(
+    () => [
+      {
+        title: t('configure.objectTypes'),
+        description: t('configure.objectTypesDesc'),
+        icon: 'pricetag-outline',
+        route: '/(admin)/object-types',
+      },
+      {
+        title: t('configure.penaltyConfig'),
+        description: t('configure.penaltyConfigDesc'),
+        icon: 'scale-outline',
+        route: '/(admin)/penalty-config',
+      },
+    ],
+    [t]
+  );
+
   return (
     <View className="flex-1 bg-gray-50">
-      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">Configure</Text>
+      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">{t('configure.title')}</Text>
       <View className="mx-4 bg-white rounded-xl overflow-hidden border border-gray-100">
-        {ITEMS.map((item, index) => (
+        {items.map((item, index) => (
           <Pressable
             key={item.route}
             className={`flex-row items-center px-4 py-4 ${
-              index < ITEMS.length - 1 ? 'border-b border-gray-100' : ''
+              index < items.length - 1 ? 'border-b border-gray-100' : ''
             }`}
             onPress={() => router.push(item.route as never)}
           >

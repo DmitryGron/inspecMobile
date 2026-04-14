@@ -15,6 +15,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import SwipeableItem from '@/components/SwipeableItem';
+import { useTranslation } from '@/hooks/useTranslation';
 import { objectTypesService } from '@/services/object-types.service';
 import { objectsService } from '@/services/objects.service';
 import type { InspectionObject, ObjectTypeDef } from '@/types/api';
@@ -22,6 +23,7 @@ import type { InspectionObject, ObjectTypeDef } from '@/types/api';
 const PAGE_SIZE = 20;
 
 export default function AdminObjectsScreen() {
+  const { t } = useTranslation();
   const [objects, setObjects] = useState<InspectionObject[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -54,10 +56,10 @@ export default function AdminObjectsScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert('Error', 'Failed to load objects.');
+        Alert.alert(t('common.error'), t('objects.errorLoad'));
         setLoading(false);
       });
-  }, [type]);
+  }, [type, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -91,7 +93,7 @@ export default function AdminObjectsScreen() {
 
   const handleCreate = async () => {
     if (!name.trim() || !address.trim()) {
-      Alert.alert('Validation', 'Name and address are required.');
+      Alert.alert(t('common.validation'), t('objects.nameAddressRequired'));
       return;
     }
     setSaving(true);
@@ -103,7 +105,7 @@ export default function AdminObjectsScreen() {
       setType(objectTypes[0]?.name ?? '');
       fetchObjects();
     } catch {
-      Alert.alert('Error', 'Failed to create object.');
+      Alert.alert(t('common.error'), t('objects.errorCreate'));
     } finally {
       setSaving(false);
     }
@@ -112,12 +114,12 @@ export default function AdminObjectsScreen() {
   const handleDelete = (obj: InspectionObject): Promise<void> =>
     new Promise((resolve, reject) => {
       Alert.alert(
-        'Delete Object',
-        `Delete "${obj.name}"? This cannot be undone. Objects with inspections cannot be deleted.`,
+        t('objects.deleteTitle'),
+        t('objects.deleteMessage', { name: obj.name }),
         [
-          { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
           {
-            text: 'Delete',
+            text: t('common.delete'),
             style: 'destructive',
             onPress: async () => {
               try {
@@ -126,10 +128,7 @@ export default function AdminObjectsScreen() {
                 resolve();
               } catch {
                 reject();
-                Alert.alert(
-                  'Error',
-                  'Cannot delete this object. It may have existing inspections — deactivate it instead.'
-                );
+                Alert.alert(t('common.error'), t('objects.errorDelete'));
               }
             },
           },
@@ -147,7 +146,7 @@ export default function AdminObjectsScreen() {
 
   const handleEdit = async () => {
     if (!editObj || !editName.trim() || !editAddress.trim()) {
-      Alert.alert('Validation', 'Name and address are required.');
+      Alert.alert(t('common.validation'), t('objects.nameAddressRequired'));
       return;
     }
     setSaving(true);
@@ -161,7 +160,7 @@ export default function AdminObjectsScreen() {
       setShowEdit(false);
       setEditObj(null);
     } catch {
-      Alert.alert('Error', 'Failed to update object.');
+      Alert.alert(t('common.error'), t('objects.errorUpdate'));
     } finally {
       setSaving(false);
     }
@@ -172,7 +171,7 @@ export default function AdminObjectsScreen() {
       const updated = await objectsService.update(obj.id, { isActive: !obj.isActive });
       setObjects((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
     } catch {
-      Alert.alert('Error', 'Failed to update object.');
+      Alert.alert(t('common.error'), t('objects.errorUpdate'));
     }
   };
 
@@ -191,13 +190,13 @@ export default function AdminObjectsScreen() {
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
         <TextInput
           className="flex-1 bg-gray-100 rounded-lg px-4 py-2 text-gray-900"
-          placeholder="Search objects..."
+          placeholder={t('objects.searchPlaceholder')}
           placeholderTextColor="#9ca3af"
           value={search}
           onChangeText={setSearch}
         />
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
-          <Text className="text-white font-semibold">+ Add</Text>
+          <Text className="text-white font-semibold">+ {t('common.add')}</Text>
         </Pressable>
       </View>
 
@@ -217,13 +216,13 @@ export default function AdminObjectsScreen() {
                     </View>
                     {!item.isActive && (
                       <View className="bg-red-100 rounded-full px-2 py-0.5">
-                        <Text className="text-red-700 text-xs font-medium">Inactive</Text>
+                        <Text className="text-red-700 text-xs font-medium">{t('common.inactive')}</Text>
                       </View>
                     )}
                     {item.evaluationScore !== null && item.evaluationScore !== undefined && (
                       <View className="bg-purple-100 rounded-full px-2 py-0.5">
                         <Text className="text-purple-700 text-xs font-medium">
-                          Score: {item.evaluationScore}
+                          {t('objects.score', { score: item.evaluationScore })}
                         </Text>
                       </View>
                     )}
@@ -234,7 +233,7 @@ export default function AdminObjectsScreen() {
                     className="bg-gray-100 rounded-lg px-3 py-1.5"
                     onPress={() => openEdit(item)}
                   >
-                    <Text className="text-gray-700 text-xs font-medium">Edit</Text>
+                    <Text className="text-gray-700 text-xs font-medium">{t('common.edit')}</Text>
                   </Pressable>
                   <Switch
                     value={item.isActive}
@@ -254,7 +253,7 @@ export default function AdminObjectsScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="business-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">No objects found</Text>
+            <Text className="text-gray-500 text-base mt-3">{t('objects.empty')}</Text>
           </View>
         }
         ListFooterComponent={
@@ -275,42 +274,42 @@ export default function AdminObjectsScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowEdit(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">Edit Object</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">{t('objects.editObject')}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Name</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="Object name"
+                placeholder={t('objects.namePlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={editName}
                 onChangeText={setEditName}
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Address</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.address')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="Address"
+                placeholder={t('objects.addressPlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={editAddress}
                 onChangeText={setEditAddress}
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-2">Type</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-2">{t('objects.type')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
-                {objectTypes.map((t) => (
+                {objectTypes.map((ot) => (
                   <Pressable
-                    key={t.id}
-                    className={`rounded-full px-3 py-1.5 mr-2 ${editType === t.name ? 'bg-blue-600' : 'bg-gray-200'}`}
-                    onPress={() => setEditType(t.name)}
+                    key={ot.id}
+                    className={`rounded-full px-3 py-1.5 mr-2 ${editType === ot.name ? 'bg-blue-600' : 'bg-gray-200'}`}
+                    onPress={() => setEditType(ot.name)}
                   >
                     <Text
                       className={
-                        editType === t.name
+                        editType === ot.name
                           ? 'text-white text-sm font-medium'
                           : 'text-gray-700 text-sm'
                       }
                     >
-                      {t.name}
+                      {ot.name}
                     </Text>
                   </Pressable>
                 ))}
@@ -324,12 +323,12 @@ export default function AdminObjectsScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">Save Changes</Text>
+                  <Text className="text-white font-semibold text-base">{t('objects.saveChanges')}</Text>
                 )}
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowEdit(false)}>
-                <Text className="text-gray-500">Cancel</Text>
+                <Text className="text-gray-500">{t('common.cancel')}</Text>
               </Pressable>
             </View>
           </Pressable>
@@ -345,40 +344,40 @@ export default function AdminObjectsScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">New Object</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">{t('objects.newObject')}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Name</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="Object name"
+                placeholder={t('objects.namePlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={name}
                 onChangeText={setName}
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">Address</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.address')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
-                placeholder="Address"
+                placeholder={t('objects.addressPlaceholder')}
                 placeholderTextColor="#9ca3af"
                 value={address}
                 onChangeText={setAddress}
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-2">Type</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-2">{t('objects.type')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
-                {objectTypes.map((t) => (
+                {objectTypes.map((ot) => (
                   <Pressable
-                    key={t.id}
-                    className={`rounded-full px-3 py-1.5 mr-2 ${type === t.name ? 'bg-blue-600' : 'bg-gray-200'}`}
-                    onPress={() => setType(t.name)}
+                    key={ot.id}
+                    className={`rounded-full px-3 py-1.5 mr-2 ${type === ot.name ? 'bg-blue-600' : 'bg-gray-200'}`}
+                    onPress={() => setType(ot.name)}
                   >
                     <Text
                       className={
-                        type === t.name ? 'text-white text-sm font-medium' : 'text-gray-700 text-sm'
+                        type === ot.name ? 'text-white text-sm font-medium' : 'text-gray-700 text-sm'
                       }
                     >
-                      {t.name}
+                      {ot.name}
                     </Text>
                   </Pressable>
                 ))}
@@ -392,12 +391,12 @@ export default function AdminObjectsScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">Create Object</Text>
+                  <Text className="text-white font-semibold text-base">{t('objects.createObject')}</Text>
                 )}
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">Cancel</Text>
+                <Text className="text-gray-500">{t('common.cancel')}</Text>
               </Pressable>
             </View>
           </Pressable>

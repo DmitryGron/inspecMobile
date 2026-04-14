@@ -20,6 +20,7 @@ import {
 import InspectionCard from '@/components/InspectionCard';
 import SwipeableItem from '@/components/SwipeableItem';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
+import { useTranslation } from '@/hooks/useTranslation';
 import { inspectionsService } from '@/services/inspections.service';
 import { objectsService } from '@/services/objects.service';
 import { usersService } from '@/services/users.service';
@@ -28,15 +29,20 @@ import type { Inspection, InspectionObject, InspectionStatus, User } from '@/typ
 
 const PAGE_SIZE = 20;
 
-const STATUS_FILTERS: { label: string; value: InspectionStatus | undefined }[] = [
-  { label: 'All', value: undefined },
-  { label: 'Scheduled', value: 'scheduled' },
-  { label: 'In Progress', value: 'in_progress' },
-  { label: 'Paused', value: 'paused' },
-  { label: 'Closed', value: 'closed' },
-];
-
 export default function AdminInspectionsScreen() {
+  const { t } = useTranslation();
+
+  const STATUS_FILTERS: { label: string; value: InspectionStatus | undefined }[] = useMemo(
+    () => [
+      { label: t('inspections.status.all'), value: undefined },
+      { label: t('inspections.status.scheduled'), value: 'scheduled' },
+      { label: t('inspections.status.in_progress'), value: 'in_progress' },
+      { label: t('inspections.status.paused'), value: 'paused' },
+      { label: t('inspections.status.closed'), value: 'closed' },
+    ],
+    [t]
+  );
+
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -131,21 +137,21 @@ export default function AdminInspectionsScreen() {
   const handleDelete = (insp: Inspection): Promise<void> =>
     new Promise((resolve, reject) => {
       Alert.alert(
-        'Delete Inspection',
-        'This will permanently delete the inspection and all its data.',
+        t('inspections.deleteTitle'),
+        t('inspections.deleteMessage'),
         [
-          { text: 'Cancel', style: 'cancel', onPress: () => reject() },
+          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
           {
-            text: 'Delete',
+            text: t('common.delete'),
             style: 'destructive',
             onPress: async () => {
               try {
                 await inspectionsService.delete(insp.id);
                 setInspections((prev) => prev.filter((i) => i.id !== insp.id));
-                setTotal((t) => t - 1);
+                setTotal((tot) => tot - 1);
                 resolve();
               } catch {
-                Alert.alert('Error', 'Failed to delete inspection.');
+                Alert.alert(t('common.error'), t('inspections.errorDelete'));
                 reject();
               }
             },
@@ -156,7 +162,7 @@ export default function AdminInspectionsScreen() {
 
   const handleCreate = async () => {
     if (!createObject) {
-      Alert.alert('Validation', 'Object is required.');
+      Alert.alert(t('common.validation'), t('inspections.objectRequired'));
       return;
     }
     setCreateSaving(true);
@@ -179,13 +185,13 @@ export default function AdminInspectionsScreen() {
         'response' in err &&
         (err as { response?: { data?: { code?: string } } }).response?.data?.code;
       if (code === 'INSPECTION_ALREADY_OPEN') {
-        Alert.alert('Already Open', 'This user already has an open inspection for this object.');
+        Alert.alert(t('inspections.alreadyOpenTitle'), t('inspections.alreadyOpenMessage'));
       } else if (code === 'OBJECT_NOT_FOUND') {
-        Alert.alert('Error', 'Object not found.');
+        Alert.alert(t('common.error'), t('inspections.objectNotFound'));
       } else if (code === 'OBJECT_INACTIVE') {
-        Alert.alert('Error', 'Cannot create inspection for an inactive object.');
+        Alert.alert(t('common.error'), t('inspections.objectInactive'));
       } else {
-        Alert.alert('Error', 'Failed to create inspection.');
+        Alert.alert(t('common.error'), t('inspections.errorCreate'));
       }
     } finally {
       setCreateSaving(false);
@@ -238,7 +244,7 @@ export default function AdminInspectionsScreen() {
       <View className="px-4 pt-3 pb-2 bg-white border-b border-gray-200">
         <TextInput
           className="px-4 py-2 text-gray-900 bg-gray-100 rounded-lg"
-          placeholder="Search by object name..."
+          placeholder={t('inspections.searchPlaceholder')}
           placeholderTextColor="#9ca3af"
           value={search}
           onChangeText={setSearch}
@@ -273,10 +279,10 @@ export default function AdminInspectionsScreen() {
           setShowUserPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500">Inspector</Text>
+        <Text className="text-sm text-gray-500">{t('inspections.inspector')}</Text>
         <View className="flex-row gap-2 items-center">
           <Text className="text-sm font-medium text-gray-900">
-            {selectedUser ? selectedUser.name || selectedUser.email : 'All'}
+            {selectedUser ? selectedUser.name || selectedUser.email : t('common.all')}
           </Text>
           {userFilter && (
             <Pressable
@@ -300,7 +306,7 @@ export default function AdminInspectionsScreen() {
           <SwipeableItem onDelete={() => handleDelete(item)}>
             <InspectionCard
               inspection={item}
-              objectName={objectsMap.get(item.objectId)?.name ?? 'Unknown Object'}
+              objectName={objectsMap.get(item.objectId)?.name ?? t('inspectionCard.unknownObject')}
               createdByName={
                 usersMap.get(item.createdBy)?.name || usersMap.get(item.createdBy)?.email
               }
@@ -320,7 +326,7 @@ export default function AdminInspectionsScreen() {
         ListHeaderComponent={
           <View className="flex-row justify-between items-center px-4 pt-4 pb-3">
             <Text className="text-xl font-bold text-gray-900">
-              All Inspections{total > 0 ? ` (${total})` : ''}
+              {t('inspections.title')}{total > 0 ? ` (${total})` : ''}
             </Text>
             <Pressable
               className="px-3 py-2 bg-blue-600 rounded-lg"
@@ -329,14 +335,14 @@ export default function AdminInspectionsScreen() {
                 setShowCreate(true);
               }}
             >
-              <Text className="text-sm font-semibold text-white">+ Create</Text>
+              <Text className="text-sm font-semibold text-white">{t('inspections.create')}</Text>
             </Pressable>
           </View>
         }
         ListEmptyComponent={
           <View className="justify-center items-center py-16">
             <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
-            <Text className="mt-3 text-base text-gray-500">No inspections found</Text>
+            <Text className="mt-3 text-base text-gray-500">{t('inspections.empty')}</Text>
           </View>
         }
         ListFooterComponent={
@@ -369,8 +375,8 @@ export default function AdminInspectionsScreen() {
           <Pressable onPress={() => {}}>
             {createStep === 'form' && (
               <View className="px-6 pt-6 pb-10 bg-white rounded-t-2xl">
-                <Text className="mb-6 text-xl font-bold text-gray-900">New Inspection</Text>
-                <Text className="mb-1 text-sm font-medium text-gray-700">Object</Text>
+                <Text className="mb-6 text-xl font-bold text-gray-900">{t('inspections.newInspection')}</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.object')}</Text>
                 <Pressable
                   className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
                   onPress={() => {
@@ -379,10 +385,10 @@ export default function AdminInspectionsScreen() {
                   }}
                 >
                   <Text className={createObject ? 'text-gray-900' : 'text-gray-400'}>
-                    {createObject ? createObject.name : 'Select object...'}
+                    {createObject ? createObject.name : t('inspections.selectObject')}
                   </Text>
                 </Pressable>
-                <Text className="mb-1 text-sm font-medium text-gray-700">Scheduled Date</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.scheduledDate')}</Text>
                 {Platform.OS === 'ios' ? (
                   <View className="mb-4 bg-gray-100 rounded-lg">
                     <DateTimePicker
@@ -418,7 +424,7 @@ export default function AdminInspectionsScreen() {
                     )}
                   </>
                 )}
-                <Text className="mb-1 text-sm font-medium text-gray-700">Assign To (optional)</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.assignTo')}</Text>
                 <Pressable
                   className="px-4 py-3 mb-1 bg-gray-100 rounded-lg"
                   onPress={() => setCreateStep('assign')}
@@ -426,7 +432,7 @@ export default function AdminInspectionsScreen() {
                   <Text className={createAssignedTo ? 'text-gray-900' : 'text-gray-400'}>
                     {createAssignedTo
                       ? (users.find((u) => u.id === createAssignedTo)?.email ?? 'Unknown')
-                      : 'Assign to self (default)'}
+                      : t('inspections.assignToSelf')}
                   </Text>
                 </Pressable>
                 {(() => {
@@ -434,7 +440,7 @@ export default function AdminInspectionsScreen() {
                   const assigneeBusy = effectiveId != null && busyUserIds.has(effectiveId);
                   return assigneeBusy ? (
                     <Text className="mb-6 text-xs text-orange-500">
-                      This user already has an open inspection for this object
+                      {t('inspections.busyWarning')}
                     </Text>
                   ) : (
                     <View className="mb-6" />
@@ -461,11 +467,11 @@ export default function AdminInspectionsScreen() {
                   {createSaving ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text className="text-base font-semibold text-white">Create Inspection</Text>
+                    <Text className="text-base font-semibold text-white">{t('inspections.createInspection')}</Text>
                   )}
                 </Pressable>
                 <Pressable className="items-center py-3 mt-2" onPress={() => setShowCreate(false)}>
-                  <Text className="text-gray-500">Cancel</Text>
+                  <Text className="text-gray-500">{t('common.cancel')}</Text>
                 </Pressable>
               </View>
             )}
@@ -474,12 +480,12 @@ export default function AdminInspectionsScreen() {
               <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
-                    <Text className="text-sm text-blue-600">‹ Back</Text>
+                    <Text className="text-sm text-blue-600">‹ {t('common.back')}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">Select Object</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.selectObject_title')}</Text>
                   <TextInput
                     className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
-                    placeholder="Search..."
+                    placeholder={t('common.search')}
                     placeholderTextColor="#9ca3af"
                     value={objectSearch}
                     onChangeText={setObjectSearch}
@@ -519,9 +525,9 @@ export default function AdminInspectionsScreen() {
               <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
-                    <Text className="text-sm text-blue-600">‹ Back</Text>
+                    <Text className="text-sm text-blue-600">‹ {t('common.back')}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">Assign To</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.assignTo_title')}</Text>
                 </View>
                 <FlatList
                   data={users.filter((u) => u.role === 'user')}
@@ -542,11 +548,11 @@ export default function AdminInspectionsScreen() {
                           <Text
                             className={`text-base ${selfBusy ? 'text-gray-400' : 'text-gray-900'}`}
                           >
-                            Self (default)
+                            {t('inspections.selfDefault')}
                           </Text>
                           {selfBusy && (
                             <Text className="text-xs text-orange-500">
-                              Already has open inspection
+                              {t('inspections.alreadyHasOpen')}
                             </Text>
                           )}
                         </View>
@@ -571,7 +577,7 @@ export default function AdminInspectionsScreen() {
                           </Text>
                           {busy && (
                             <Text className="text-xs text-orange-500">
-                              Already has open inspection
+                              {t('inspections.alreadyHasOpen')}
                             </Text>
                           )}
                         </View>
@@ -603,10 +609,10 @@ export default function AdminInspectionsScreen() {
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
               <View className="px-6 pt-6 pb-3">
-                <Text className="mb-4 text-xl font-bold text-gray-900">Filter by Inspector</Text>
+                <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.filterByInspector')}</Text>
                 <TextInput
                   className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
-                  placeholder="Search inspectors..."
+                  placeholder={t('inspections.searchInspectors')}
                   placeholderTextColor="#9ca3af"
                   value={userSearch}
                   onChangeText={setUserSearch}
@@ -626,7 +632,7 @@ export default function AdminInspectionsScreen() {
                       setShowUserPicker(false);
                     }}
                   >
-                    <Text className="text-base text-gray-900">All Inspectors</Text>
+                    <Text className="text-base text-gray-900">{t('inspections.allInspectors')}</Text>
                     {!userFilter && <Text className="text-base text-blue-600">✓</Text>}
                   </Pressable>
                 }
