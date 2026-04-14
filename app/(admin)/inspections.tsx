@@ -20,7 +20,7 @@ import {
 import InspectionCard from '@/components/InspectionCard';
 import SwipeableItem from '@/components/SwipeableItem';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
-import { format, useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/hooks/useTranslation';
 import { inspectionsService } from '@/services/inspections.service';
 import { objectsService } from '@/services/objects.service';
 import { usersService } from '@/services/users.service';
