@@ -113,27 +113,23 @@ export default function AdminObjectsScreen() {
 
   const handleDelete = (obj: InspectionObject): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert(
-        t('objects.deleteTitle'),
-        t('objects.deleteMessage', { name: obj.name }),
-        [
-          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
-          {
-            text: t('common.delete'),
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await objectsService.remove(obj.id);
-                setObjects((prev) => prev.filter((o) => o.id !== obj.id));
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(t('common.error'), t('objects.errorDelete'));
-              }
-            },
+      Alert.alert(t('objects.deleteTitle'), t('objects.deleteMessage', { name: obj.name }), [
+        { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await objectsService.remove(obj.id);
+              setObjects((prev) => prev.filter((o) => o.id !== obj.id));
+              resolve();
+            } catch {
+              reject();
+              Alert.alert(t('common.error'), t('objects.errorDelete'));
+            }
           },
-        ]
-      );
+        },
+      ]);
     });
 
   const openEdit = (obj: InspectionObject) => {
@@ -216,7 +212,9 @@ export default function AdminObjectsScreen() {
                     </View>
                     {!item.isActive && (
                       <View className="bg-red-100 rounded-full px-2 py-0.5">
-                        <Text className="text-red-700 text-xs font-medium">{t('common.inactive')}</Text>
+                        <Text className="text-red-700 text-xs font-medium">
+                          {t('common.inactive')}
+                        </Text>
                       </View>
                     )}
                     {item.evaluationScore !== null && item.evaluationScore !== undefined && (
@@ -274,7 +272,9 @@ export default function AdminObjectsScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowEdit(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">{t('objects.editObject')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">
+                {t('objects.editObject')}
+              </Text>
 
               <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
               <TextInput
@@ -323,7 +323,9 @@ export default function AdminObjectsScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('objects.saveChanges')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {t('objects.saveChanges')}
+                  </Text>
                 )}
               </Pressable>
 
@@ -374,7 +376,9 @@ export default function AdminObjectsScreen() {
                   >
                     <Text
                       className={
-                        type === ot.name ? 'text-white text-sm font-medium' : 'text-gray-700 text-sm'
+                        type === ot.name
+                          ? 'text-white text-sm font-medium'
+                          : 'text-gray-700 text-sm'
                       }
                     >
                       {ot.name}
@@ -391,7 +395,9 @@ export default function AdminObjectsScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('objects.createObject')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {t('objects.createObject')}
+                  </Text>
                 )}
               </Pressable>
 

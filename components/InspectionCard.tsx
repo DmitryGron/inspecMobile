@@ -1,4 +1,11 @@
-import { Pressable, View, Text, type StyleProp, type ViewStyle, type LayoutChangeEvent } from 'react-native';
+import {
+  Pressable,
+  View,
+  Text,
+  type StyleProp,
+  type ViewStyle,
+  type LayoutChangeEvent,
+} from 'react-native';
 
 import { useTranslation } from '@/hooks/useTranslation';
 import type { Inspection } from '@/types/api';
@@ -50,7 +57,9 @@ export default function InspectionCard({
       </View>
       {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
       <Text className="text-sm text-gray-400 mt-1">
-        {t('inspectionCard.scheduled', { date: new Date(inspection.scheduledDate).toLocaleDateString() })}
+        {t('inspectionCard.scheduled', {
+          date: new Date(inspection.scheduledDate).toLocaleDateString(),
+        })}
       </Text>
       <View className="flex-row items-center mt-2 flex-wrap gap-y-1">
         <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
@@ -65,12 +74,16 @@ export default function InspectionCard({
         )}
         {inspection.status === 'closed' && inspection.approvedAt && (
           <View className="bg-green-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-green-700 text-xs font-medium">{t('inspectionCard.approved')}</Text>
+            <Text className="text-green-700 text-xs font-medium">
+              {t('inspectionCard.approved')}
+            </Text>
           </View>
         )}
         {inspection.status === 'closed' && !inspection.approvedAt && (
           <View className="bg-yellow-100 rounded-full px-2 py-0.5 ml-2">
-            <Text className="text-yellow-700 text-xs font-medium">{t('inspectionCard.pendingApproval')}</Text>
+            <Text className="text-yellow-700 text-xs font-medium">
+              {t('inspectionCard.pendingApproval')}
+            </Text>
           </View>
         )}
       </View>

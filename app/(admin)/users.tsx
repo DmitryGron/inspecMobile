@@ -132,27 +132,23 @@ export default function AdminUsersScreen() {
 
   const handleDelete = (user: User): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert(
-        t('users.removeTitle'),
-        t('users.removeMessage', { email: user.email }),
-        [
-          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
-          {
-            text: t('common.remove'),
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await usersService.delete(user.id);
-                setUsers((prev) => prev.filter((u) => u.id !== user.id));
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(t('common.error'), t('users.errorRemove'));
-              }
-            },
+      Alert.alert(t('users.removeTitle'), t('users.removeMessage', { email: user.email }), [
+        { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+        {
+          text: t('common.remove'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await usersService.delete(user.id);
+              setUsers((prev) => prev.filter((u) => u.id !== user.id));
+              resolve();
+            } catch {
+              reject();
+              Alert.alert(t('common.error'), t('users.errorRemove'));
+            }
           },
-        ]
-      );
+        },
+      ]);
     });
 
   if (loading) {
@@ -166,7 +162,9 @@ export default function AdminUsersScreen() {
   return (
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-gray-900">{t('users.title', { count: users.length })}</Text>
+        <Text className="text-lg font-bold text-gray-900">
+          {t('users.title', { count: users.length })}
+        </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
           <Text className="text-white font-semibold">+ {t('common.add')}</Text>
         </Pressable>
@@ -201,7 +199,9 @@ export default function AdminUsersScreen() {
                     </Pressable>
                     {!item.isActive && (
                       <View className="bg-red-100 rounded-full px-2 py-0.5">
-                        <Text className="text-red-700 text-xs font-medium">{t('common.inactive')}</Text>
+                        <Text className="text-red-700 text-xs font-medium">
+                          {t('common.inactive')}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -297,7 +297,9 @@ export default function AdminUsersScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('users.createUser')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {t('users.createUser')}
+                  </Text>
                 )}
               </Pressable>
 

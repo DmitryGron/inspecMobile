@@ -264,7 +264,9 @@ export default function ActivityScreen() {
         <View className="flex-1 justify-end bg-black/50">
           <View className="bg-white rounded-t-2xl" style={{ maxHeight: '70%' }}>
             <View className="px-6 pt-6 pb-3">
-              <Text className="text-xl font-bold text-gray-900 mb-4">{t('activity.filterByActor')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-4">
+                {t('activity.filterByActor')}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
                 placeholder={t('activity.searchUsers')}

@@ -136,28 +136,24 @@ export default function AdminInspectionsScreen() {
 
   const handleDelete = (insp: Inspection): Promise<void> =>
     new Promise((resolve, reject) => {
-      Alert.alert(
-        t('inspections.deleteTitle'),
-        t('inspections.deleteMessage'),
-        [
-          { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
-          {
-            text: t('common.delete'),
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await inspectionsService.delete(insp.id);
-                setInspections((prev) => prev.filter((i) => i.id !== insp.id));
-                setTotal((tot) => tot - 1);
-                resolve();
-              } catch {
-                Alert.alert(t('common.error'), t('inspections.errorDelete'));
-                reject();
-              }
-            },
+      Alert.alert(t('inspections.deleteTitle'), t('inspections.deleteMessage'), [
+        { text: t('common.cancel'), style: 'cancel', onPress: () => reject() },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await inspectionsService.delete(insp.id);
+              setInspections((prev) => prev.filter((i) => i.id !== insp.id));
+              setTotal((tot) => tot - 1);
+              resolve();
+            } catch {
+              Alert.alert(t('common.error'), t('inspections.errorDelete'));
+              reject();
+            }
           },
-        ]
-      );
+        },
+      ]);
     });
 
   const handleCreate = async () => {
@@ -326,7 +322,8 @@ export default function AdminInspectionsScreen() {
         ListHeaderComponent={
           <View className="flex-row justify-between items-center px-4 pt-4 pb-3">
             <Text className="text-xl font-bold text-gray-900">
-              {t('inspections.title')}{total > 0 ? ` (${total})` : ''}
+              {t('inspections.title')}
+              {total > 0 ? ` (${total})` : ''}
             </Text>
             <Pressable
               className="px-3 py-2 bg-blue-600 rounded-lg"
@@ -375,8 +372,12 @@ export default function AdminInspectionsScreen() {
           <Pressable onPress={() => {}}>
             {createStep === 'form' && (
               <View className="px-6 pt-6 pb-10 bg-white rounded-t-2xl">
-                <Text className="mb-6 text-xl font-bold text-gray-900">{t('inspections.newInspection')}</Text>
-                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.object')}</Text>
+                <Text className="mb-6 text-xl font-bold text-gray-900">
+                  {t('inspections.newInspection')}
+                </Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">
+                  {t('inspections.object')}
+                </Text>
                 <Pressable
                   className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
                   onPress={() => {
@@ -388,7 +389,9 @@ export default function AdminInspectionsScreen() {
                     {createObject ? createObject.name : t('inspections.selectObject')}
                   </Text>
                 </Pressable>
-                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.scheduledDate')}</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">
+                  {t('inspections.scheduledDate')}
+                </Text>
                 {Platform.OS === 'ios' ? (
                   <View className="mb-4 bg-gray-100 rounded-lg">
                     <DateTimePicker
@@ -424,7 +427,9 @@ export default function AdminInspectionsScreen() {
                     )}
                   </>
                 )}
-                <Text className="mb-1 text-sm font-medium text-gray-700">{t('inspections.assignTo')}</Text>
+                <Text className="mb-1 text-sm font-medium text-gray-700">
+                  {t('inspections.assignTo')}
+                </Text>
                 <Pressable
                   className="px-4 py-3 mb-1 bg-gray-100 rounded-lg"
                   onPress={() => setCreateStep('assign')}
@@ -467,7 +472,9 @@ export default function AdminInspectionsScreen() {
                   {createSaving ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text className="text-base font-semibold text-white">{t('inspections.createInspection')}</Text>
+                    <Text className="text-base font-semibold text-white">
+                      {t('inspections.createInspection')}
+                    </Text>
                   )}
                 </Pressable>
                 <Pressable className="items-center py-3 mt-2" onPress={() => setShowCreate(false)}>
@@ -482,7 +489,9 @@ export default function AdminInspectionsScreen() {
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {t('common.back')}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.selectObject_title')}</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">
+                    {t('inspections.selectObject_title')}
+                  </Text>
                   <TextInput
                     className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
                     placeholder={t('common.search')}
@@ -527,7 +536,9 @@ export default function AdminInspectionsScreen() {
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {t('common.back')}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.assignTo_title')}</Text>
+                  <Text className="mb-4 text-xl font-bold text-gray-900">
+                    {t('inspections.assignTo_title')}
+                  </Text>
                 </View>
                 <FlatList
                   data={users.filter((u) => u.role === 'user')}
@@ -609,7 +620,9 @@ export default function AdminInspectionsScreen() {
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
               <View className="px-6 pt-6 pb-3">
-                <Text className="mb-4 text-xl font-bold text-gray-900">{t('inspections.filterByInspector')}</Text>
+                <Text className="mb-4 text-xl font-bold text-gray-900">
+                  {t('inspections.filterByInspector')}
+                </Text>
                 <TextInput
                   className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
                   placeholder={t('inspections.searchInspectors')}
@@ -632,7 +645,9 @@ export default function AdminInspectionsScreen() {
                       setShowUserPicker(false);
                     }}
                   >
-                    <Text className="text-base text-gray-900">{t('inspections.allInspectors')}</Text>
+                    <Text className="text-base text-gray-900">
+                      {t('inspections.allInspectors')}
+                    </Text>
                     {!userFilter && <Text className="text-base text-blue-600">✓</Text>}
                   </Pressable>
                 }

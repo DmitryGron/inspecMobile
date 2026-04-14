@@ -31,7 +31,9 @@ function LanguageToggle() {
           borderBottomLeftRadius: 6,
         }}
       >
-        <Text style={{ fontSize: 12, fontWeight: '600', color: locale === 'en' ? '#fff' : '#374151' }}>
+        <Text
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'en' ? '#fff' : '#374151' }}
+        >
           EN
         </Text>
       </Pressable>
@@ -45,7 +47,9 @@ function LanguageToggle() {
           borderBottomRightRadius: 6,
         }}
       >
-        <Text style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : '#374151' }}>
+        <Text
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : '#374151' }}
+        >
           RU
         </Text>
       </Pressable>

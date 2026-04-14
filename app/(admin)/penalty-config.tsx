@@ -168,9 +168,7 @@ export default function PenaltyConfigScreen() {
         keyExtractor={(item) => item.itemType}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
         ListHeaderComponent={
-          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">
-            {t('penalty.description')}
-          </Text>
+          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">{t('penalty.description')}</Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
@@ -254,7 +252,9 @@ export default function PenaltyConfigScreen() {
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
               <Text className="text-xl font-bold text-gray-900 mb-6">{t('penalty.newItem')}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">{t('penalty.typeName')}</Text>
+              <Text className="text-sm font-medium text-gray-700 mb-1">
+                {t('penalty.typeName')}
+              </Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
                 placeholder={t('penalty.typeNamePlaceholder')}
@@ -264,9 +264,7 @@ export default function PenaltyConfigScreen() {
                 value={newItemType}
                 onChangeText={setNewItemType}
               />
-              <Text className="text-xs text-gray-400 mb-4">
-                {t('penalty.typeNameHint')}
-              </Text>
+              <Text className="text-xs text-gray-400 mb-4">{t('penalty.typeNameHint')}</Text>
 
               <Text className="text-sm font-medium text-gray-700 mb-1">{t('penalty.weight')}</Text>
               <TextInput

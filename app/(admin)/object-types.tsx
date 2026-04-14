@@ -191,7 +191,9 @@ export default function ObjectTypesScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setEditType(null)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">{t('objectTypes.renameType')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">
+                {t('objectTypes.renameType')}
+              </Text>
               <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
               <TextInput
                 className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
@@ -229,7 +231,9 @@ export default function ObjectTypesScreen() {
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
             <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">{t('objectTypes.newObjectType')}</Text>
+              <Text className="text-xl font-bold text-gray-900 mb-6">
+                {t('objectTypes.newObjectType')}
+              </Text>
 
               <Text className="text-sm font-medium text-gray-700 mb-1">{t('objects.name')}</Text>
               <TextInput
@@ -240,9 +244,7 @@ export default function ObjectTypesScreen() {
                 value={newName}
                 onChangeText={setNewName}
               />
-              <Text className="text-xs text-gray-400 mb-6">
-                {t('objectTypes.nameHint')}
-              </Text>
+              <Text className="text-xs text-gray-400 mb-6">{t('objectTypes.nameHint')}</Text>
 
               <Pressable
                 className="bg-blue-600 rounded-lg py-4 items-center"
@@ -252,7 +254,9 @@ export default function ObjectTypesScreen() {
                 {saving ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="text-white font-semibold text-base">{t('objectTypes.createType')}</Text>
+                  <Text className="text-white font-semibold text-base">
+                    {t('objectTypes.createType')}
+                  </Text>
                 )}
               </Pressable>
 

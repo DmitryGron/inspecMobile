@@ -55,10 +55,7 @@ export default function AdminProfileScreen() {
         </Text>
       </View>
 
-      <Pressable
-        className="w-full bg-red-600 rounded-xl py-3 items-center"
-        onPress={handleLogout}
-      >
+      <Pressable className="w-full bg-red-600 rounded-xl py-3 items-center" onPress={handleLogout}>
         <Text className="text-white text-base font-semibold">{t('profile.logout')}</Text>
       </Pressable>
     </View>

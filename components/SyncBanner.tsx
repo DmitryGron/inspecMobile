@@ -24,9 +24,7 @@ export default function SyncBanner() {
     return (
       <View className="bg-yellow-500 px-4 py-2">
         <Text className="text-white text-xs text-center font-medium">
-          {pendingCount > 0
-            ? t('sync.offlinePending', { count: pendingCount })
-            : t('sync.offline')}
+          {pendingCount > 0 ? t('sync.offlinePending', { count: pendingCount }) : t('sync.offline')}
         </Text>
       </View>
     );
