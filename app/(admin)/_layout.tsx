@@ -43,14 +43,28 @@ function LanguageToggle() {
           paddingHorizontal: 8,
           paddingVertical: 4,
           backgroundColor: locale === 'ru' ? '#2563eb' : '#e5e7eb',
-          borderTopRightRadius: 6,
-          borderBottomRightRadius: 6,
         }}
       >
         <Text
           style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : '#374151' }}
         >
           RU
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={() => setLocale('lv')}
+        style={{
+          paddingHorizontal: 8,
+          paddingVertical: 4,
+          backgroundColor: locale === 'lv' ? '#2563eb' : '#e5e7eb',
+          borderTopRightRadius: 6,
+          borderBottomRightRadius: 6,
+        }}
+      >
+        <Text
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'lv' ? '#fff' : '#374151' }}
+        >
+          LV
         </Text>
       </Pressable>
     </View>

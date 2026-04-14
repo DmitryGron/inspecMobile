@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import enDict from '@/i18n/en.json';
 import { getDictionary, type Dictionary } from '@/i18n/dictionaries';
+import enDict from '@/i18n/en.json';
 
 const LOCALE_KEY = 'locale';
 
@@ -29,7 +29,7 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(LOCALE_KEY).then((saved) => {
-      if (saved && Object.hasOwn({ en: 1, ru: 1 }, saved) && saved !== 'en') {
+      if (saved && Object.hasOwn({ en: 1, ru: 1, lv: 1 }, saved) && saved !== 'en') {
         setLocaleState(saved);
         getDictionary(saved).then(setDictionary);
       }
