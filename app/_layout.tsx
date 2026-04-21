@@ -1,5 +1,5 @@
 import './global.css';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -11,12 +11,26 @@ import { useAuthStore } from '@/store/auth/authStore';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const { initialize } = useAuthStore();
+  const { initialize, status, role } = useAuthStore();
+  const router = useRouter();
+  const segments = useSegments();
   useQueueDrain();
 
   useEffect(() => {
     initialize().then(() => SplashScreen.hideAsync());
   }, []);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+
+    const inAuthGroup = segments[0] === '(auth)';
+
+    if (status === 'unauthenticated' && !inAuthGroup) {
+      router.replace('/(auth)/login');
+    } else if (status === 'authenticated' && inAuthGroup) {
+      router.replace(role === 'admin' ? '/(admin)/inspections' : '/(inspector)/objects');
+    }
+  }, [status, role]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

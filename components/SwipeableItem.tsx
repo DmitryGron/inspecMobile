@@ -2,8 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useRef } from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-
-import { useTranslation } from '@/hooks/useTranslation';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -12,6 +10,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+
+import { useTranslation } from '@/hooks/useTranslation';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const DELETE_THRESHOLD = SCREEN_WIDTH * 0.35;
