@@ -8,11 +8,11 @@ import {
   TextInput,
   Modal,
   Pressable,
-  Alert,
   ActivityIndicator,
   Switch,
   RefreshControl,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
 import { usersService } from '@/services/users.service';
@@ -22,6 +22,7 @@ const PAGE_SIZE = 20;
 
 export default function AdminUsersScreen() {
   const { dictionary } = useTranslation();
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
   const [users, setUsers] = useState<User[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -43,7 +44,7 @@ export default function AdminUsersScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(dictionary.common.error, dictionary.users.errorLoad);
+        alertDialog(dictionary.common.error, dictionary.users.errorLoad);
         setLoading(false);
       });
   }, [dictionary]);
@@ -80,11 +81,11 @@ export default function AdminUsersScreen() {
 
   const handleCreate = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(dictionary.common.validation, dictionary.users.emailPasswordRequired);
+      alertDialog(dictionary.common.validation, dictionary.users.emailPasswordRequired);
       return;
     }
     if (password.length < 8) {
-      Alert.alert(dictionary.common.validation, dictionary.users.passwordMinLength);
+      alertDialog(dictionary.common.validation, dictionary.users.passwordMinLength);
       return;
     }
     setSaving(true);
@@ -96,7 +97,7 @@ export default function AdminUsersScreen() {
       setRole('user');
       fetchUsers();
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.users.errorCreate);
+      alertDialog(dictionary.common.error, dictionary.users.errorCreate);
     } finally {
       setSaving(false);
     }
@@ -107,57 +108,42 @@ export default function AdminUsersScreen() {
       const updated = await usersService.update(user.id, { isActive: !user.isActive });
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.users.errorUpdate);
+      alertDialog(dictionary.common.error, dictionary.users.errorUpdate);
     }
   };
 
   const handleToggleRole = async (user: User) => {
     const newRole: UserRole = user.role === 'admin' ? 'user' : 'admin';
     const label = newRole === 'admin' ? dictionary.users.roleAdmin : dictionary.users.roleInspector;
-    Alert.alert(
+    const yes = await confirmDialog(
       dictionary.users.changeRole,
       format(dictionary.users.makeRole, { email: user.email, role: label }),
-      [
-        { text: dictionary.common.cancel, style: 'cancel' },
-        {
-          text: format(dictionary.users.makeRoleButton, { role: label }),
-          onPress: async () => {
-            try {
-              const updated = await usersService.update(user.id, { role: newRole });
-              setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
-            } catch {
-              Alert.alert(dictionary.common.error, dictionary.users.errorRole);
-            }
-          },
-        },
-      ]
+      format(dictionary.users.makeRoleButton, { role: label })
     );
+    if (!yes) return;
+    try {
+      const updated = await usersService.update(user.id, { role: newRole });
+      setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.users.errorRole);
+    }
   };
 
-  const handleDelete = (user: User): Promise<void> =>
-    new Promise((resolve, reject) => {
-      Alert.alert(
-        dictionary.users.removeTitle,
-        format(dictionary.users.removeMessage, { email: user.email }),
-        [
-          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
-          {
-            text: dictionary.common.remove,
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await usersService.delete(user.id);
-                setUsers((prev) => prev.filter((u) => u.id !== user.id));
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(dictionary.common.error, dictionary.users.errorRemove);
-              }
-            },
-          },
-        ]
-      );
-    });
+  const handleDelete = async (user: User): Promise<void> => {
+    const yes = await confirmDialog(
+      dictionary.users.removeTitle,
+      format(dictionary.users.removeMessage, { email: user.email }),
+      dictionary.common.remove
+    );
+    if (!yes) throw new Error('cancelled');
+    try {
+      await usersService.delete(user.id);
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.users.errorRemove);
+      throw new Error('failed');
+    }
+  };
 
   if (loading) {
     return (
@@ -329,6 +315,7 @@ export default function AdminUsersScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, Alert, Pressable } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, Pressable } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 
 import ChecklistItemCard from '@/components/ChecklistItemCard';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
@@ -28,6 +29,7 @@ export default function InspectionDetailScreen() {
   const { isOnline } = useNetworkStatus();
   const enqueue = useQueueStore((s) => s.enqueue);
   const userRole = useAuthStore((s) => s.role);
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
 
   useEffect(() => {
     if (isLocalRef) {
@@ -86,7 +88,7 @@ export default function InspectionDetailScreen() {
     try {
       await inspectionsService.updateChecklistItem(inspectionId, itemId, { rating });
     } catch {
-      Alert.alert('Error', 'Failed to update rating.');
+      alertDialog('Error', 'Failed to update rating.');
     }
   }
 
@@ -120,7 +122,7 @@ export default function InspectionDetailScreen() {
     try {
       await inspectionsService.updateChecklistItem(inspectionId, itemId, { comment: commentValue });
     } catch {
-      Alert.alert('Error', 'Failed to update comment.');
+      alertDialog('Error', 'Failed to update comment.');
     }
   }
 
@@ -137,60 +139,53 @@ export default function InspectionDetailScreen() {
     );
   }
 
-  function handleClose() {
-    Alert.alert(
+  async function handleClose() {
+    const yes = await confirmDialog(
       'Close Inspection',
       'Are you sure you want to close this inspection? The penalty score will be calculated.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Close',
-          style: 'destructive',
-          onPress: async () => {
-            if (!isOnline) {
-              enqueue({
-                id: Date.now().toString(36) + Math.random().toString(36).slice(2),
-                type: 'CLOSE_INSPECTION',
-                payload: { inspectionId },
-              });
-              setInspection((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      status: 'closed',
-                      penaltyScore: null,
-                      closedAt: new Date().toISOString(),
-                    }
-                  : prev
-              );
-              return;
-            }
-            setActionLoading('close');
-            try {
-              const updated = await inspectionsService.close(inspectionId!);
-              setInspection((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      status: updated.status,
-                      penaltyScore: updated.penaltyScore,
-                      closedAt: updated.closedAt,
-                    }
-                  : prev
-              );
-            } catch (err) {
-              if (axios.isAxiosError(err) && err.response?.status === 409) {
-                Alert.alert('Already Closed', 'This inspection is already closed.');
-              } else {
-                Alert.alert('Error', 'Failed to close inspection.');
-              }
-            } finally {
-              setActionLoading(null);
-            }
-          },
-        },
-      ]
+      'Close'
     );
+    if (!yes) return;
+    if (!isOnline) {
+      enqueue({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+        type: 'CLOSE_INSPECTION',
+        payload: { inspectionId },
+      });
+      setInspection((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'closed',
+              penaltyScore: null,
+              closedAt: new Date().toISOString(),
+            }
+          : prev
+      );
+      return;
+    }
+    setActionLoading('close');
+    try {
+      const updated = await inspectionsService.close(inspectionId!);
+      setInspection((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: updated.status,
+              penaltyScore: updated.penaltyScore,
+              closedAt: updated.closedAt,
+            }
+          : prev
+      );
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
+        alertDialog('Already Closed', 'This inspection is already closed.');
+      } else {
+        alertDialog('Error', 'Failed to close inspection.');
+      }
+    } finally {
+      setActionLoading(null);
+    }
   }
 
   async function handleReopen() {
@@ -222,12 +217,15 @@ export default function InspectionDetailScreen() {
       if (axios.isAxiosError(err) && err.response?.status === 409) {
         const code = (err.response.data as { code?: string })?.code;
         if (code === 'INSPECTION_ALREADY_OPEN') {
-          Alert.alert('Cannot Reopen', 'This inspector already has an open inspection for this object.');
+          alertDialog(
+            'Cannot Reopen',
+            'This inspector already has an open inspection for this object.'
+          );
         } else {
-          Alert.alert('Not Closed', 'This inspection is not currently closed.');
+          alertDialog('Not Closed', 'This inspection is not currently closed.');
         }
       } else {
-        Alert.alert('Error', 'Failed to reopen inspection.');
+        alertDialog('Error', 'Failed to reopen inspection.');
       }
     } finally {
       setActionLoading(null);
@@ -247,7 +245,7 @@ export default function InspectionDetailScreen() {
         setApproverEmail(approver?.email ?? null);
       }
     } catch {
-      Alert.alert('Error', 'Failed to approve inspection.');
+      alertDialog('Error', 'Failed to approve inspection.');
     } finally {
       setActionLoading(null);
     }
@@ -262,7 +260,7 @@ export default function InspectionDetailScreen() {
       );
       setApproverEmail(null);
     } catch {
-      Alert.alert('Error', 'Failed to unapprove inspection.');
+      alertDialog('Error', 'Failed to unapprove inspection.');
     } finally {
       setActionLoading(null);
     }
@@ -296,7 +294,7 @@ export default function InspectionDetailScreen() {
       const updated = await inspectionsService[action](inspectionId!);
       setInspection((prev) => (prev ? { ...prev, status: updated.status } : prev));
     } catch {
-      Alert.alert('Error', `Failed to ${action} inspection.`);
+      alertDialog('Error', `Failed to ${action} inspection.`);
     } finally {
       setActionLoading(null);
     }
@@ -304,7 +302,7 @@ export default function InspectionDetailScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 justify-center items-center bg-gray-50">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
@@ -312,8 +310,8 @@ export default function InspectionDetailScreen() {
 
   if (isLocalRef) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center px-4">
-        <Text className="text-gray-500 text-base text-center">
+      <View className="flex-1 justify-center items-center px-4 bg-gray-50">
+        <Text className="text-base text-center text-gray-500">
           Inspection queued — checklist will be available after sync.
         </Text>
       </View>
@@ -322,8 +320,8 @@ export default function InspectionDetailScreen() {
 
   if (error || !inspection) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center px-4">
-        <Text className="text-red-600 text-base text-center">
+      <View className="flex-1 justify-center items-center px-4 bg-gray-50">
+        <Text className="text-base text-center text-red-600">
           {error ?? 'Inspection not found'}
         </Text>
       </View>
@@ -347,9 +345,9 @@ export default function InspectionDetailScreen() {
   return (
     <ScrollView className="flex-1 bg-gray-50" contentContainerStyle={{ paddingBottom: 32 }}>
       {/* Header */}
-      <View className="bg-white px-4 pt-6 pb-4 mb-4 shadow-sm border-b border-gray-100">
+      <View className="px-4 pt-6 pb-4 mb-4 bg-white border-b border-gray-100 shadow-sm">
         <Text className="text-xl font-bold text-gray-900">{objectName}</Text>
-        <Text className="text-sm text-gray-500 mt-1">
+        <Text className="mt-1 text-sm text-gray-500">
           Scheduled: {new Date(inspection.scheduledDate).toLocaleDateString()}
         </Text>
         <Text className="text-sm text-gray-500 mt-0.5">
@@ -359,7 +357,7 @@ export default function InspectionDetailScreen() {
             timeStyle: 'short',
           })}
         </Text>
-        <View className="flex-row items-center mt-2 flex-wrap gap-2">
+        <View className="flex-row flex-wrap gap-2 items-center mt-2">
           <View className={`${badge.bg} rounded-full px-2 py-0.5`}>
             <Text className={`${badge.text} text-xs font-medium`}>
               {inspection.status.replace(/_/g, ' ')}
@@ -367,7 +365,7 @@ export default function InspectionDetailScreen() {
           </View>
           {inspection.approvedAt && (
             <View className="bg-green-100 rounded-full px-2 py-0.5">
-              <Text className="text-green-700 text-xs font-medium">
+              <Text className="text-xs font-medium text-green-700">
                 Approved{approverEmail ? ` by ${approverEmail}` : ''} on{' '}
                 {new Date(inspection.approvedAt).toLocaleDateString()}
               </Text>
@@ -391,29 +389,29 @@ export default function InspectionDetailScreen() {
           </View>
         )}
         {inspection.status === 'closed' && inspection.penaltyScore !== null && (
-          <View className="bg-red-50 rounded-lg p-3 mt-3">
-            <Text className="text-red-700 font-bold text-base mb-2">
+          <View className="p-3 mt-3 bg-red-50 rounded-lg">
+            <Text className="mb-2 text-base font-bold text-red-700">
               Penalty Score: {inspection.penaltyScore}
             </Text>
             {inspection.checklistItems
               .filter((ci) => ci.rating === 'bad' && ci.snapshottedWeight !== null)
               .map((ci) => (
                 <View key={ci.id} className="flex-row justify-between items-center py-0.5">
-                  <Text className="text-red-600 text-sm capitalize">
+                  <Text className="text-sm text-red-600 capitalize">
                     {ci.itemType.replace(/_/g, ' ')}
                   </Text>
-                  <Text className="text-red-600 text-sm font-medium">-{ci.snapshottedWeight}</Text>
+                  <Text className="text-sm font-medium text-red-600">-{ci.snapshottedWeight}</Text>
                 </View>
               ))}
             {inspection.checklistItems.filter(
               (ci) => ci.rating === 'bad' && ci.snapshottedWeight !== null
-            ).length === 0 && <Text className="text-red-500 text-sm">No bad-rated items.</Text>}
+            ).length === 0 && <Text className="text-sm text-red-500">No bad-rated items.</Text>}
           </View>
         )}
       </View>
 
       {/* Checklist Items */}
-      <Text className="text-base font-semibold text-gray-700 px-4 mb-3">Checklist Items</Text>
+      <Text className="px-4 mb-3 text-base font-semibold text-gray-700">Checklist Items</Text>
       {inspection.checklistItems.map((item) => (
         <ChecklistItemCard
           key={item.id}
@@ -428,99 +426,100 @@ export default function InspectionDetailScreen() {
       ))}
 
       {/* Action Buttons */}
-      <View className="mx-4 mt-4 mb-8 gap-3">
+      <View className="gap-3 mx-4 mt-4 mb-8">
         {inspection.status === 'scheduled' && (
           <Pressable
-            className="bg-blue-600 rounded-lg py-3 items-center"
+            className="items-center py-3 bg-blue-600 rounded-lg"
             onPress={() => handleLifecycle('start')}
             disabled={actionLoading !== null}
           >
             {actionLoading === 'start' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-center font-semibold">Start Inspection</Text>
+              <Text className="font-semibold text-center text-white">Start Inspection</Text>
             )}
           </Pressable>
         )}
         {inspection.status === 'in_progress' && (
           <>
             <Pressable
-              className="bg-yellow-500 rounded-lg py-3 items-center"
+              className="items-center py-3 bg-yellow-500 rounded-lg"
               onPress={() => handleLifecycle('pause')}
               disabled={actionLoading !== null}
             >
               {actionLoading === 'pause' ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text className="text-white text-center font-semibold">Pause Inspection</Text>
+                <Text className="font-semibold text-center text-white">Pause Inspection</Text>
               )}
             </Pressable>
             <Pressable
-              className="bg-red-600 rounded-lg py-3 items-center"
+              className="items-center py-3 bg-red-600 rounded-lg"
               onPress={handleClose}
               disabled={actionLoading !== null}
             >
               {actionLoading === 'close' ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text className="text-white text-center font-semibold">Close Inspection</Text>
+                <Text className="font-semibold text-center text-white">Close Inspection</Text>
               )}
             </Pressable>
           </>
         )}
         {inspection.status === 'paused' && (
           <Pressable
-            className="bg-blue-600 rounded-lg py-3 items-center"
+            className="items-center py-3 bg-blue-600 rounded-lg"
             onPress={() => handleLifecycle('resume')}
             disabled={actionLoading !== null}
           >
             {actionLoading === 'resume' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-center font-semibold">Resume Inspection</Text>
+              <Text className="font-semibold text-center text-white">Resume Inspection</Text>
             )}
           </Pressable>
         )}
         {inspection.status === 'closed' && !inspection.approvedAt && (
           <Pressable
-            className="bg-blue-600 rounded-lg py-3 items-center"
+            className="items-center py-3 bg-blue-600 rounded-lg"
             onPress={handleReopen}
             disabled={actionLoading !== null}
           >
             {actionLoading === 'reopen' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-center font-semibold">Reopen Inspection</Text>
+              <Text className="font-semibold text-center text-white">Reopen Inspection</Text>
             )}
           </Pressable>
         )}
         {inspection.status === 'closed' && userRole === 'admin' && !inspection.approvedAt && (
           <Pressable
-            className="bg-green-600 rounded-lg py-3 items-center"
+            className="items-center py-3 bg-green-600 rounded-lg"
             onPress={handleApprove}
             disabled={actionLoading !== null}
           >
             {actionLoading === 'approve' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-center font-semibold">Approve Inspection</Text>
+              <Text className="font-semibold text-center text-white">Approve Inspection</Text>
             )}
           </Pressable>
         )}
         {inspection.status === 'closed' && userRole === 'admin' && inspection.approvedAt && (
           <Pressable
-            className="bg-orange-500 rounded-lg py-3 items-center"
+            className="items-center py-3 bg-orange-500 rounded-lg"
             onPress={handleUnapprove}
             disabled={actionLoading !== null}
           >
             {actionLoading === 'unapprove' ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-center font-semibold">Unapprove Inspection</Text>
+              <Text className="font-semibold text-center text-white">Unapprove Inspection</Text>
             )}
           </Pressable>
         )}
       </View>
+      {dialogElement}
     </ScrollView>
   );
 }

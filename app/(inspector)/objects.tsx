@@ -9,11 +9,11 @@ import {
   TextInput,
   Modal,
   Pressable,
-  Alert,
   ActivityIndicator,
   Platform,
   RefreshControl,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -27,6 +27,7 @@ import type { InspectionObject, ApiError } from '@/types/api';
 const PAGE_SIZE = 20;
 
 export default function ObjectsScreen() {
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
   const [objects, setObjects] = useState<InspectionObject[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
@@ -47,7 +48,7 @@ export default function ObjectsScreen() {
       setObjects(result);
       setHasMore(result.length >= PAGE_SIZE);
     } catch {
-      Alert.alert('Error', 'Failed to load objects. Please try again.');
+      alertDialog('Error', 'Failed to load objects. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -64,7 +65,7 @@ export default function ObjectsScreen() {
       setObjects(result);
       setHasMore(result.length >= PAGE_SIZE);
     } catch {
-      Alert.alert('Error', 'Failed to refresh objects.');
+      alertDialog('Error', 'Failed to refresh objects.');
     } finally {
       setRefreshing(false);
     }
@@ -78,7 +79,7 @@ export default function ObjectsScreen() {
       setObjects((prev) => [...prev, ...result]);
       setHasMore(result.length >= PAGE_SIZE);
     } catch {
-      Alert.alert('Error', 'Failed to load more objects.');
+      alertDialog('Error', 'Failed to load more objects.');
     } finally {
       setLoadingMore(false);
     }
@@ -126,36 +127,35 @@ export default function ObjectsScreen() {
             const existing = data.find(
               (i) => i.objectId === selectedObject.id && i.status !== 'closed'
             );
-            Alert.alert('Inspection Already Open', 'This object already has an open inspection.', [
-              { text: 'Cancel', style: 'cancel' },
-              ...(existing
-                ? [
-                    {
-                      text: 'View Inspection',
-                      onPress: () => {
-                        setSelectedObject(null);
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        router.push(`/inspection/${existing.id}` as any);
-                      },
-                    },
-                  ]
-                : []),
-            ]);
+            if (existing) {
+              const yes = await confirmDialog(
+                'Inspection Already Open',
+                'This object already has an open inspection.',
+                'View Inspection'
+              );
+              if (yes) {
+                setSelectedObject(null);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                router.push(`/inspection/${existing.id}` as any);
+              }
+            } else {
+              alertDialog('Inspection Already Open', 'This object already has an open inspection.');
+            }
           } catch {
-            Alert.alert('Inspection Already Open', 'This object already has an open inspection.');
+            alertDialog('Inspection Already Open', 'This object already has an open inspection.');
           }
         } else if (code === 'OBJECT_NOT_FOUND') {
-          Alert.alert('Object Not Found', 'This object no longer exists.');
+          alertDialog('Object Not Found', 'This object no longer exists.');
         } else if (code === 'OBJECT_INACTIVE') {
-          Alert.alert('Object Inactive', 'Cannot create inspection for an inactive object.');
+          alertDialog('Object Inactive', 'Cannot create inspection for an inactive object.');
         } else {
-          Alert.alert(
+          alertDialog(
             'Error',
             (err.response.data as ApiError)?.message ?? 'Failed to create inspection.'
           );
         }
       } else {
-        Alert.alert('Error', 'Failed to create inspection. Please try again.');
+        alertDialog('Error', 'Failed to create inspection. Please try again.');
       }
     } finally {
       setCreating(false);
@@ -265,6 +265,7 @@ export default function ObjectsScreen() {
           </View>
         </View>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

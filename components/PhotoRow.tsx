@@ -27,6 +27,8 @@ import {
   SafeAreaView,
 } from 'react-native';
 
+import { useDialog } from '@/components/ConfirmDialog';
+
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { photosService } from '@/services/photos.service';
 import { useQueueStore } from '@/store';
@@ -53,6 +55,7 @@ export default function PhotoRow({
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const { isOnline } = useNetworkStatus();
   const enqueue = useQueueStore((s) => s.enqueue);
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
 
   async function uploadPhoto(uri: string) {
     if (!isOnline) {
@@ -66,7 +69,7 @@ export default function PhotoRow({
           localFileUri: uri,
         },
       });
-      Alert.alert('Photo Queued', "You're offline. The photo will upload when you reconnect.");
+      alertDialog('Photo Queued', "You're offline. The photo will upload when you reconnect.");
       return;
     }
     setUploading(true);
@@ -74,7 +77,7 @@ export default function PhotoRow({
       const { photos: newPhotos } = await photosService.upload(inspectionId, itemId, uri);
       onPhotosUpdated(newPhotos);
     } catch {
-      Alert.alert('Upload Failed', 'Could not upload photo. Please try again.');
+      alertDialog('Upload Failed', 'Could not upload photo. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -83,7 +86,7 @@ export default function PhotoRow({
   async function launchCamera() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission Required', 'Camera access is needed to take photos.');
+      alertDialog('Permission Required', 'Camera access is needed to take photos.');
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -153,22 +156,15 @@ export default function PhotoRow({
     }
   }
 
-  function confirmDelete(photo: Photo) {
-    Alert.alert('Delete Photo', 'Remove this photo?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await photosService.delete(inspectionId, itemId, photo.id);
-            onPhotosUpdated(photos.filter((p) => p.id !== photo.id));
-          } catch {
-            Alert.alert('Error', 'Failed to delete photo.');
-          }
-        },
-      },
-    ]);
+  async function confirmDelete(photo: Photo) {
+    const yes = await confirmDialog('Delete Photo', 'Remove this photo?', 'Delete');
+    if (!yes) return;
+    try {
+      await photosService.delete(inspectionId, itemId, photo.id);
+      onPhotosUpdated(photos.filter((p) => p.id !== photo.id));
+    } catch {
+      alertDialog('Error', 'Failed to delete photo.');
+    }
   }
 
   return (
@@ -252,6 +248,7 @@ export default function PhotoRow({
           )}
         </SafeAreaView>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

@@ -12,10 +12,10 @@ import {
   ScrollView,
   Pressable,
   Modal,
-  Alert,
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 
 import InspectionCard from '@/components/InspectionCard';
 import SwipeableItem from '@/components/SwipeableItem';
@@ -31,6 +31,7 @@ const PAGE_SIZE = 20;
 
 export default function AdminInspectionsScreen() {
   const { dictionary } = useTranslation();
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
 
   const STATUS_FILTERS: { label: string; value: InspectionStatus | undefined }[] = useMemo(
     () => [
@@ -134,31 +135,26 @@ export default function AdminInspectionsScreen() {
       .catch(() => {});
   }, [createObject]);
 
-  const handleDelete = (insp: Inspection): Promise<void> =>
-    new Promise((resolve, reject) => {
-      Alert.alert(dictionary.inspections.deleteTitle, dictionary.inspections.deleteMessage, [
-        { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
-        {
-          text: dictionary.common.delete,
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await inspectionsService.delete(insp.id);
-              setInspections((prev) => prev.filter((i) => i.id !== insp.id));
-              setTotal((tot) => tot - 1);
-              resolve();
-            } catch {
-              Alert.alert(dictionary.common.error, dictionary.inspections.errorDelete);
-              reject();
-            }
-          },
-        },
-      ]);
-    });
+  const handleDelete = async (insp: Inspection): Promise<void> => {
+    const yes = await confirmDialog(
+      dictionary.inspections.deleteTitle,
+      dictionary.inspections.deleteMessage,
+      dictionary.common.delete
+    );
+    if (!yes) throw new Error('cancelled');
+    try {
+      await inspectionsService.delete(insp.id);
+      setInspections((prev) => prev.filter((i) => i.id !== insp.id));
+      setTotal((tot) => tot - 1);
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.inspections.errorDelete);
+      throw new Error('failed');
+    }
+  };
 
   const handleCreate = async () => {
     if (!createObject) {
-      Alert.alert(dictionary.common.validation, dictionary.inspections.objectRequired);
+      alertDialog(dictionary.common.validation, dictionary.inspections.objectRequired);
       return;
     }
     setCreateSaving(true);
@@ -181,16 +177,16 @@ export default function AdminInspectionsScreen() {
         'response' in err &&
         (err as { response?: { data?: { code?: string } } }).response?.data?.code;
       if (code === 'INSPECTION_ALREADY_OPEN') {
-        Alert.alert(
+        alertDialog(
           dictionary.inspections.alreadyOpenTitle,
           dictionary.inspections.alreadyOpenMessage
         );
       } else if (code === 'OBJECT_NOT_FOUND') {
-        Alert.alert(dictionary.common.error, dictionary.inspections.objectNotFound);
+        alertDialog(dictionary.common.error, dictionary.inspections.objectNotFound);
       } else if (code === 'OBJECT_INACTIVE') {
-        Alert.alert(dictionary.common.error, dictionary.inspections.objectInactive);
+        alertDialog(dictionary.common.error, dictionary.inspections.objectInactive);
       } else {
-        Alert.alert(dictionary.common.error, dictionary.inspections.errorCreate);
+        alertDialog(dictionary.common.error, dictionary.inspections.errorCreate);
       }
     } finally {
       setCreateSaving(false);
@@ -685,6 +681,7 @@ export default function AdminInspectionsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

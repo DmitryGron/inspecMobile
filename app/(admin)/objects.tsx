@@ -8,12 +8,12 @@ import {
   TextInput,
   Modal,
   Pressable,
-  Alert,
   ActivityIndicator,
   Switch,
   ScrollView,
   RefreshControl,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
 import { objectTypesService } from '@/services/object-types.service';
@@ -24,6 +24,7 @@ const PAGE_SIZE = 20;
 
 export default function AdminObjectsScreen() {
   const { dictionary } = useTranslation();
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
   const [objects, setObjects] = useState<InspectionObject[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -56,7 +57,7 @@ export default function AdminObjectsScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(dictionary.common.error, dictionary.objects.errorLoad);
+        alertDialog(dictionary.common.error, dictionary.objects.errorLoad);
         setLoading(false);
       });
   }, [type, dictionary]);
@@ -93,7 +94,7 @@ export default function AdminObjectsScreen() {
 
   const handleCreate = async () => {
     if (!name.trim() || !address.trim()) {
-      Alert.alert(dictionary.common.validation, dictionary.objects.nameAddressRequired);
+      alertDialog(dictionary.common.validation, dictionary.objects.nameAddressRequired);
       return;
     }
     setSaving(true);
@@ -105,36 +106,27 @@ export default function AdminObjectsScreen() {
       setType(objectTypes[0]?.name ?? '');
       fetchObjects();
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objects.errorCreate);
+      alertDialog(dictionary.common.error, dictionary.objects.errorCreate);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = (obj: InspectionObject): Promise<void> =>
-    new Promise((resolve, reject) => {
-      Alert.alert(
-        dictionary.objects.deleteTitle,
-        format(dictionary.objects.deleteMessage, { name: obj.name }),
-        [
-          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
-          {
-            text: dictionary.common.delete,
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await objectsService.remove(obj.id);
-                setObjects((prev) => prev.filter((o) => o.id !== obj.id));
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(dictionary.common.error, dictionary.objects.errorDelete);
-              }
-            },
-          },
-        ]
-      );
-    });
+  const handleDelete = async (obj: InspectionObject): Promise<void> => {
+    const yes = await confirmDialog(
+      dictionary.objects.deleteTitle,
+      format(dictionary.objects.deleteMessage, { name: obj.name }),
+      dictionary.common.delete
+    );
+    if (!yes) throw new Error('cancelled');
+    try {
+      await objectsService.remove(obj.id);
+      setObjects((prev) => prev.filter((o) => o.id !== obj.id));
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.objects.errorDelete);
+      throw new Error('failed');
+    }
+  };
 
   const openEdit = (obj: InspectionObject) => {
     setEditObj(obj);
@@ -146,7 +138,7 @@ export default function AdminObjectsScreen() {
 
   const handleEdit = async () => {
     if (!editObj || !editName.trim() || !editAddress.trim()) {
-      Alert.alert(dictionary.common.validation, dictionary.objects.nameAddressRequired);
+      alertDialog(dictionary.common.validation, dictionary.objects.nameAddressRequired);
       return;
     }
     setSaving(true);
@@ -160,7 +152,7 @@ export default function AdminObjectsScreen() {
       setShowEdit(false);
       setEditObj(null);
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objects.errorUpdate);
+      alertDialog(dictionary.common.error, dictionary.objects.errorUpdate);
     } finally {
       setSaving(false);
     }
@@ -171,7 +163,7 @@ export default function AdminObjectsScreen() {
       const updated = await objectsService.update(obj.id, { isActive: !obj.isActive });
       setObjects((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objects.errorUpdate);
+      alertDialog(dictionary.common.error, dictionary.objects.errorUpdate);
     }
   };
 
@@ -428,6 +420,7 @@ export default function AdminObjectsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

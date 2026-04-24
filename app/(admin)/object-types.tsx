@@ -8,10 +8,10 @@ import {
   TextInput,
   Modal,
   Pressable,
-  Alert,
   ActivityIndicator,
   Switch,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
 import { objectTypesService } from '@/services/object-types.service';
@@ -19,6 +19,7 @@ import type { ObjectTypeDef } from '@/types/api';
 
 export default function ObjectTypesScreen() {
   const { dictionary } = useTranslation();
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
   const [types, setTypes] = useState<ObjectTypeDef[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -36,7 +37,7 @@ export default function ObjectTypesScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(dictionary.common.error, dictionary.objectTypes.errorLoad);
+        alertDialog(dictionary.common.error, dictionary.objectTypes.errorLoad);
         setLoading(false);
       });
   }, [dictionary]);
@@ -50,11 +51,11 @@ export default function ObjectTypesScreen() {
   const handleCreate = async () => {
     const name = newName.trim().toLowerCase();
     if (!name) {
-      Alert.alert(dictionary.common.validation, dictionary.objectTypes.nameRequired);
+      alertDialog(dictionary.common.validation, dictionary.objectTypes.nameRequired);
       return;
     }
     if (!/^[a-z0-9-]+$/.test(name)) {
-      Alert.alert(dictionary.common.validation, dictionary.objectTypes.nameFormat);
+      alertDialog(dictionary.common.validation, dictionary.objectTypes.nameFormat);
       return;
     }
     setSaving(true);
@@ -64,36 +65,27 @@ export default function ObjectTypesScreen() {
       setShowCreate(false);
       setNewName('');
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorCreate);
+      alertDialog(dictionary.common.error, dictionary.objectTypes.errorCreate);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = (type: ObjectTypeDef): Promise<void> =>
-    new Promise((resolve, reject) => {
-      Alert.alert(
-        dictionary.objectTypes.deleteTitle,
-        format(dictionary.objectTypes.deleteMessage, { name: type.name }),
-        [
-          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
-          {
-            text: dictionary.common.delete,
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await objectTypesService.delete(type.id);
-                setTypes((prev) => prev.filter((tp) => tp.id !== type.id));
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(dictionary.common.error, dictionary.objectTypes.errorDelete);
-              }
-            },
-          },
-        ]
-      );
-    });
+  const handleDelete = async (type: ObjectTypeDef): Promise<void> => {
+    const yes = await confirmDialog(
+      dictionary.objectTypes.deleteTitle,
+      format(dictionary.objectTypes.deleteMessage, { name: type.name }),
+      dictionary.common.delete
+    );
+    if (!yes) throw new Error('cancelled');
+    try {
+      await objectTypesService.delete(type.id);
+      setTypes((prev) => prev.filter((tp) => tp.id !== type.id));
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.objectTypes.errorDelete);
+      throw new Error('failed');
+    }
+  };
 
   const openRename = (type: ObjectTypeDef) => {
     setEditType(type);
@@ -110,7 +102,7 @@ export default function ObjectTypesScreen() {
       setTypes((prev) => prev.map((tp) => (tp.id === updated.id ? updated : tp)));
       setEditType(null);
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorRename);
+      alertDialog(dictionary.common.error, dictionary.objectTypes.errorRename);
     } finally {
       setSaving(false);
     }
@@ -121,7 +113,7 @@ export default function ObjectTypesScreen() {
       const updated = await objectTypesService.update(type.id, { isActive: !type.isActive });
       setTypes((prev) => prev.map((tp) => (tp.id === updated.id ? updated : tp)));
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.objectTypes.errorUpdate);
+      alertDialog(dictionary.common.error, dictionary.objectTypes.errorUpdate);
     }
   };
 
@@ -273,6 +265,7 @@ export default function ObjectTypesScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      {dialogElement}
     </View>
   );
 }

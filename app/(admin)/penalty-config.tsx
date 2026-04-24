@@ -5,13 +5,13 @@ import {
   View,
   Text,
   ActivityIndicator,
-  Alert,
   TextInput,
   Pressable,
   FlatList,
   Modal,
   Switch,
 } from 'react-native';
+import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
 import { penaltyConfigService } from '@/services/penalty-config.service';
@@ -23,6 +23,7 @@ function formatLabel(name: string): string {
 
 export default function PenaltyConfigScreen() {
   const { dictionary } = useTranslation();
+  const { alertDialog, confirmDialog, dialogElement } = useDialog();
   const [configs, setConfigs] = useState<PenaltyConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -48,7 +49,7 @@ export default function PenaltyConfigScreen() {
         setLoading(false);
       })
       .catch(() => {
-        Alert.alert(dictionary.common.error, dictionary.penalty.errorLoad);
+        alertDialog(dictionary.common.error, dictionary.penalty.errorLoad);
         setLoading(false);
       });
   }, [dictionary]);
@@ -63,7 +64,7 @@ export default function PenaltyConfigScreen() {
     const raw = drafts[itemType];
     const value = parseInt(raw, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert(dictionary.common.validation, dictionary.penalty.weightValidation);
+      alertDialog(dictionary.common.validation, dictionary.penalty.weightValidation);
       return;
     }
     setSaving((prev) => ({ ...prev, [itemType]: true }));
@@ -71,7 +72,7 @@ export default function PenaltyConfigScreen() {
       const updated = await penaltyConfigService.update(itemType, { weight: value });
       setConfigs((prev) => prev.map((c) => (c.itemType === itemType ? updated : c)));
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.penalty.errorSave);
+      alertDialog(dictionary.common.error, dictionary.penalty.errorSave);
     } finally {
       setSaving((prev) => ({ ...prev, [itemType]: false }));
     }
@@ -84,19 +85,19 @@ export default function PenaltyConfigScreen() {
       });
       setConfigs((prev) => prev.map((c) => (c.itemType === config.itemType ? updated : c)));
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.penalty.errorUpdate);
+      alertDialog(dictionary.common.error, dictionary.penalty.errorUpdate);
     }
   };
 
   const handleCreate = async () => {
     const name = newItemType.trim().toLowerCase();
     if (!name || !/^[a-z0-9_]+$/.test(name)) {
-      Alert.alert(dictionary.common.validation, dictionary.penalty.typeNameValidation);
+      alertDialog(dictionary.common.validation, dictionary.penalty.typeNameValidation);
       return;
     }
     const value = parseInt(newWeight, 10);
     if (isNaN(value) || value < 0 || value > 100) {
-      Alert.alert(dictionary.common.validation, dictionary.penalty.weightValidation);
+      alertDialog(dictionary.common.validation, dictionary.penalty.weightValidation);
       return;
     }
     setAddSaving(true);
@@ -108,41 +109,32 @@ export default function PenaltyConfigScreen() {
       setNewItemType('');
       setNewWeight('');
     } catch {
-      Alert.alert(dictionary.common.error, dictionary.penalty.errorCreate);
+      alertDialog(dictionary.common.error, dictionary.penalty.errorCreate);
     } finally {
       setAddSaving(false);
     }
   };
 
-  const handleDelete = (itemType: string): Promise<void> =>
-    new Promise((resolve, reject) => {
-      Alert.alert(
-        dictionary.penalty.deleteTitle,
-        format(dictionary.penalty.deleteMessage, { name: formatLabel(itemType) }),
-        [
-          { text: dictionary.common.cancel, style: 'cancel', onPress: () => reject() },
-          {
-            text: dictionary.common.delete,
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await penaltyConfigService.remove(itemType);
-                setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
-                setDrafts((prev) => {
-                  const next = { ...prev };
-                  delete next[itemType];
-                  return next;
-                });
-                resolve();
-              } catch {
-                reject();
-                Alert.alert(dictionary.common.error, dictionary.penalty.errorDelete);
-              }
-            },
-          },
-        ]
-      );
-    });
+  const handleDelete = async (itemType: string): Promise<void> => {
+    const yes = await confirmDialog(
+      dictionary.penalty.deleteTitle,
+      format(dictionary.penalty.deleteMessage, { name: formatLabel(itemType) }),
+      dictionary.common.delete
+    );
+    if (!yes) throw new Error('cancelled');
+    try {
+      await penaltyConfigService.remove(itemType);
+      setConfigs((prev) => prev.filter((c) => c.itemType !== itemType));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[itemType];
+        return next;
+      });
+    } catch {
+      alertDialog(dictionary.common.error, dictionary.penalty.errorDelete);
+      throw new Error('failed');
+    }
+  };
 
   if (loading) {
     return (
@@ -303,6 +295,7 @@ export default function PenaltyConfigScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      {dialogElement}
     </View>
   );
 }
