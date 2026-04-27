@@ -48,10 +48,10 @@ export default function ChecklistItemCard({
 
   return (
     <View
-      className="bg-white rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100"
+      className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-3 mx-4 shadow-sm border border-gray-100 dark:border-gray-700"
       style={{ borderLeftWidth: 4, borderLeftColor: '#3b82f6' }}
     >
-      <Text className="text-base font-semibold text-gray-900 mb-3">
+      <Text className="text-base font-semibold text-gray-900 dark:text-white mb-3">
         {formatItemTypeLabel(item.itemType)}
       </Text>
       <RatingSegmentedButton
@@ -60,13 +60,13 @@ export default function ChecklistItemCard({
         disabled={disabled}
       />
       {disabled ? (
-        <Text className="border border-gray-200 rounded-lg p-3 mt-3 text-gray-700 bg-gray-50 min-h-[44px]">
+        <Text className="border border-gray-200 dark:border-gray-600 rounded-lg p-3 mt-3 text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-700 min-h-[44px]">
           {item.comment ?? ''}
         </Text>
       ) : (
         <>
           <TextInput
-            className="border border-gray-300 rounded-lg p-3 mt-3 text-gray-900"
+            className="border border-gray-300 dark:border-gray-600 rounded-lg p-3 mt-3 text-gray-900 dark:text-white"
             placeholder="Add comment..."
             defaultValue={item.comment ?? ''}
             onChangeText={(text) => setCommentLength(text.length)}
@@ -75,7 +75,7 @@ export default function ChecklistItemCard({
             maxLength={COMMENT_MAX}
           />
           <Text
-            className={`text-xs mt-1 text-right ${commentLength >= COMMENT_MAX ? 'text-red-500' : 'text-gray-400'}`}
+            className={`text-xs mt-1 text-right ${commentLength >= COMMENT_MAX ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'}`}
           >
             {commentLength}/{COMMENT_MAX}
           </Text>

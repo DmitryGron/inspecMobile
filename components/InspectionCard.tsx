@@ -45,7 +45,7 @@ export default function InspectionCard({
 
   return (
     <Pressable
-      className="p-4 mb-3 bg-white rounded-lg border border-gray-100 shadow-sm"
+      className="p-4 mb-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 shadow-sm"
       style={[
         { marginLeft: 16, marginRight: 16, borderLeftWidth: 4, borderLeftColor: badge.accent },
         style,
@@ -54,11 +54,11 @@ export default function InspectionCard({
       onLayout={onLayout}
     >
       <View className="flex-row gap-2 items-baseline">
-        <Text className="text-lg font-semibold text-gray-900">{objectName}</Text>
-        <Text className="text-xs text-gray-400">#{inspection.id}</Text>
+        <Text className="text-lg font-semibold text-gray-900 dark:text-white">{objectName}</Text>
+        <Text className="text-xs text-gray-400 dark:text-gray-500">#{inspection.id}</Text>
       </View>
-      {createdByName && <Text className="text-sm text-gray-500 mt-0.5">{createdByName}</Text>}
-      <Text className="mt-1 text-sm text-gray-400">
+      {createdByName && <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{createdByName}</Text>}
+      <Text className="mt-1 text-sm text-gray-400 dark:text-gray-500">
         {format(dictionary.inspectionCard.scheduled, {
           date: new Date(inspection.scheduledDate).toLocaleDateString(),
         })}

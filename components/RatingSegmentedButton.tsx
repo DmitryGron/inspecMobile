@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
+import { useColorScheme } from 'nativewind';
 import { View, Text, Pressable } from 'react-native';
 
 import type { ChecklistRating } from '@/types/api';
@@ -49,16 +50,17 @@ export default function RatingSegmentedButton({
   onChange,
   disabled = false,
 }: RatingSegmentedButtonProps) {
+  const { colorScheme } = useColorScheme();
   return (
-    <View className="flex-row rounded-lg overflow-hidden border border-gray-300">
+    <View className="flex-row rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600">
       {RATINGS.map((rating, index) => {
         const isSelected = value === rating.value;
         const isLast = index === RATINGS.length - 1;
         return (
           <Pressable
             key={rating.value}
-            className={`flex-1 py-2 items-center ${isSelected ? rating.selectedBg : 'bg-white'}`}
-            style={!isLast ? { borderRightWidth: 1, borderRightColor: '#d1d5db' } : undefined}
+            className={`flex-1 py-2 items-center ${isSelected ? rating.selectedBg : 'bg-white dark:bg-gray-800'}`}
+            style={!isLast ? { borderRightWidth: 1, borderRightColor: colorScheme === 'dark' ? '#4b5563' : '#d1d5db' } : undefined}
             onPress={() => {
               if (disabled) return;
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -72,7 +74,7 @@ export default function RatingSegmentedButton({
               color={isSelected ? rating.selectedColor : '#9ca3af'}
             />
             <Text
-              className={`text-xs mt-0.5 font-medium ${isSelected ? rating.selectedText : 'text-gray-500'}`}
+              className={`text-xs mt-0.5 font-medium ${isSelected ? rating.selectedText : 'text-gray-500 dark:text-gray-400'}`}
             >
               {rating.label}
             </Text>
