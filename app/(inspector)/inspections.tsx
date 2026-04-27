@@ -1,8 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useState, useCallback } from 'react';
 import { View, Text, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
 
 import InspectionCard from '@/components/InspectionCard';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
@@ -90,12 +89,16 @@ export default function InspectionsScreen() {
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
-          <Text className="text-xl font-bold text-gray-900 dark:text-white px-4 pt-6 pb-3">My Inspections</Text>
+          <Text className="text-xl font-bold text-gray-900 dark:text-white px-4 pt-6 pb-3">
+            My Inspections
+          </Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">No inspections yet</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              No inspections yet
+            </Text>
           </View>
         }
         ListFooterComponent={

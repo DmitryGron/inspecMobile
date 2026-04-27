@@ -57,7 +57,9 @@ export default function InspectionCard({
         <Text className="text-lg font-semibold text-gray-900 dark:text-white">{objectName}</Text>
         <Text className="text-xs text-gray-400 dark:text-gray-500">#{inspection.id}</Text>
       </View>
-      {createdByName && <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{createdByName}</Text>}
+      {createdByName && (
+        <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{createdByName}</Text>
+      )}
       <Text className="mt-1 text-sm text-gray-400 dark:text-gray-500">
         {format(dictionary.inspectionCard.scheduled, {
           date: new Date(inspection.scheduledDate).toLocaleDateString(),

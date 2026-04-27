@@ -15,8 +15,8 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
-import { useDialog } from '@/components/ConfirmDialog';
 
+import { useDialog } from '@/components/ConfirmDialog';
 import InspectionCard from '@/components/InspectionCard';
 import SwipeableItem from '@/components/SwipeableItem';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
@@ -257,7 +257,9 @@ export default function AdminInspectionsScreen() {
                 className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100 dark:bg-gray-700'}`}
                 onPress={() => setStatusFilter(f.value)}
               >
-                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
+                <Text
+                  className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
+                >
                   {f.label}
                 </Text>
               </Pressable>
@@ -274,7 +276,9 @@ export default function AdminInspectionsScreen() {
           setShowUserPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500 dark:text-gray-400">{dictionary.inspections.inspector}</Text>
+        <Text className="text-sm text-gray-500 dark:text-gray-400">
+          {dictionary.inspections.inspector}
+        </Text>
         <View className="flex-row gap-2 items-center">
           <Text className="text-sm font-medium text-gray-900 dark:text-white">
             {selectedUser ? selectedUser.name || selectedUser.email : dictionary.common.all}
@@ -342,7 +346,9 @@ export default function AdminInspectionsScreen() {
         ListEmptyComponent={
           <View className="justify-center items-center py-16">
             <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
-            <Text className="mt-3 text-base text-gray-500 dark:text-gray-400">{dictionary.inspections.empty}</Text>
+            <Text className="mt-3 text-base text-gray-500 dark:text-gray-400">
+              {dictionary.inspections.empty}
+            </Text>
           </View>
         }
         ListFooterComponent={
@@ -388,7 +394,9 @@ export default function AdminInspectionsScreen() {
                     setCreateStep('object');
                   }}
                 >
-                  <Text className={createObject ? 'text-gray-900 dark:text-white' : 'text-gray-400'}>
+                  <Text
+                    className={createObject ? 'text-gray-900 dark:text-white' : 'text-gray-400'}
+                  >
                     {createObject ? createObject.name : dictionary.inspections.selectObject}
                   </Text>
                 </Pressable>
@@ -437,7 +445,9 @@ export default function AdminInspectionsScreen() {
                   className="px-4 py-3 mb-1 bg-gray-100 dark:bg-gray-700 rounded-lg"
                   onPress={() => setCreateStep('assign')}
                 >
-                  <Text className={createAssignedTo ? 'text-gray-900 dark:text-white' : 'text-gray-400'}>
+                  <Text
+                    className={createAssignedTo ? 'text-gray-900 dark:text-white' : 'text-gray-400'}
+                  >
                     {createAssignedTo
                       ? (users.find((u) => u.id === createAssignedTo)?.email ?? 'Unknown')
                       : dictionary.inspections.assignToSelf}
@@ -481,13 +491,18 @@ export default function AdminInspectionsScreen() {
                   )}
                 </Pressable>
                 <Pressable className="items-center py-3 mt-2" onPress={() => setShowCreate(false)}>
-                  <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
+                  <Text className="text-gray-500 dark:text-gray-400">
+                    {dictionary.common.cancel}
+                  </Text>
                 </Pressable>
               </View>
             )}
 
             {createStep === 'object' && (
-              <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+              <View
+                className="bg-white dark:bg-gray-800 rounded-t-2xl"
+                style={{ maxHeight: screenHeight * 0.7 }}
+              >
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {dictionary.common.back}</Text>
@@ -523,7 +538,9 @@ export default function AdminInspectionsScreen() {
                     >
                       <View>
                         <Text className="text-base text-gray-900 dark:text-white">{item.name}</Text>
-                        <Text className="text-sm text-gray-500 dark:text-gray-400">{item.address}</Text>
+                        <Text className="text-sm text-gray-500 dark:text-gray-400">
+                          {item.address}
+                        </Text>
                       </View>
                       {createObject?.id === item.id && <Text className="text-blue-600">✓</Text>}
                     </Pressable>
@@ -534,7 +551,10 @@ export default function AdminInspectionsScreen() {
             )}
 
             {createStep === 'assign' && (
-              <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+              <View
+                className="bg-white dark:bg-gray-800 rounded-t-2xl"
+                style={{ maxHeight: screenHeight * 0.7 }}
+              >
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {dictionary.common.back}</Text>
@@ -586,7 +606,9 @@ export default function AdminInspectionsScreen() {
                         }}
                       >
                         <View>
-                          <Text className={`text-base ${busy ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>
+                          <Text
+                            className={`text-base ${busy ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}
+                          >
                             {item.email}
                           </Text>
                           {busy && (
@@ -621,7 +643,10 @@ export default function AdminInspectionsScreen() {
           onPress={() => setShowUserPicker(false)}
         >
           <Pressable onPress={() => {}}>
-            <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+            <View
+              className="bg-white dark:bg-gray-800 rounded-t-2xl"
+              style={{ maxHeight: screenHeight * 0.7 }}
+            >
               <View className="px-6 pt-6 pb-3">
                 <Text className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
                   {dictionary.inspections.filterByInspector}
@@ -665,11 +690,17 @@ export default function AdminInspectionsScreen() {
                     <View>
                       {item.name ? (
                         <>
-                          <Text className="text-base text-gray-900 dark:text-white">{item.name}</Text>
-                          <Text className="text-sm text-gray-500 dark:text-gray-400">{item.email}</Text>
+                          <Text className="text-base text-gray-900 dark:text-white">
+                            {item.name}
+                          </Text>
+                          <Text className="text-sm text-gray-500 dark:text-gray-400">
+                            {item.email}
+                          </Text>
                         </>
                       ) : (
-                        <Text className="text-base text-gray-900 dark:text-white">{item.email}</Text>
+                        <Text className="text-base text-gray-900 dark:text-white">
+                          {item.email}
+                        </Text>
                       )}
                     </View>
                     {userFilter === item.id && <Text className="text-base text-blue-600">✓</Text>}

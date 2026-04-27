@@ -60,7 +60,14 @@ export default function RatingSegmentedButton({
           <Pressable
             key={rating.value}
             className={`flex-1 py-2 items-center ${isSelected ? rating.selectedBg : 'bg-white dark:bg-gray-800'}`}
-            style={!isLast ? { borderRightWidth: 1, borderRightColor: colorScheme === 'dark' ? '#4b5563' : '#d1d5db' } : undefined}
+            style={
+              !isLast
+                ? {
+                    borderRightWidth: 1,
+                    borderRightColor: colorScheme === 'dark' ? '#4b5563' : '#d1d5db',
+                  }
+                : undefined
+            }
             onPress={() => {
               if (disabled) return;
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

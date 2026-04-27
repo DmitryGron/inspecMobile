@@ -14,9 +14,13 @@ function Dialog({ state }: { state: DialogState }) {
     <Modal visible transparent animationType="fade" onRequestClose={() => state.resolve(false)}>
       <View className="flex-1 items-center justify-center bg-black/60 px-6">
         <View className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-sm p-6">
-          <Text className="text-gray-900 dark:text-white font-semibold text-lg text-center mb-3">{state.title}</Text>
+          <Text className="text-gray-900 dark:text-white font-semibold text-lg text-center mb-3">
+            {state.title}
+          </Text>
           {state.message ? (
-            <Text className="text-gray-600 dark:text-gray-300 text-base text-center mb-6">{state.message}</Text>
+            <Text className="text-gray-600 dark:text-gray-300 text-base text-center mb-6">
+              {state.message}
+            </Text>
           ) : null}
           <View className={`flex-row gap-3${!state.showCancel ? ' justify-center' : ''}`}>
             {state.showCancel && (

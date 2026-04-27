@@ -13,6 +13,7 @@ import {
   ScrollView,
   RefreshControl,
 } from 'react-native';
+
 import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
@@ -200,8 +201,12 @@ export default function AdminObjectsScreen() {
             <View className="bg-white dark:bg-gray-800 rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 dark:border-gray-700">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
-                  <Text className="text-lg font-semibold text-gray-900 dark:text-white">{item.name}</Text>
-                  <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">{item.address}</Text>
+                  <Text className="text-lg font-semibold text-gray-900 dark:text-white">
+                    {item.name}
+                  </Text>
+                  <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    {item.address}
+                  </Text>
                   <View className="flex-row items-center mt-2 gap-2 flex-wrap">
                     <View className="bg-blue-100 rounded-full px-2 py-0.5">
                       <Text className="text-blue-700 text-xs font-medium">{item.type}</Text>
@@ -249,7 +254,9 @@ export default function AdminObjectsScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="business-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.objects.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              {dictionary.objects.empty}
+            </Text>
           </View>
         }
         ListFooterComponent={

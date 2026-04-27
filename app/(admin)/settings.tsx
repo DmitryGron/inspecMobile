@@ -60,8 +60,12 @@ export default function SettingsScreen() {
               <Ionicons name={item.icon} size={22} color="#2563eb" />
             </View>
             <View className="flex-1">
-              <Text className="text-base font-medium text-gray-900 dark:text-white">{item.title}</Text>
-              <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{item.description}</Text>
+              <Text className="text-base font-medium text-gray-900 dark:text-white">
+                {item.title}
+              </Text>
+              <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                {item.description}
+              </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
           </Pressable>
@@ -74,9 +78,7 @@ export default function SettingsScreen() {
             <Ionicons name={themeIcon} size={22} color="#2563eb" />
           </View>
           <View className="flex-1">
-            <Text className="text-base font-medium text-gray-900 dark:text-white">
-              Theme
-            </Text>
+            <Text className="text-base font-medium text-gray-900 dark:text-white">Theme</Text>
             <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{themeLabel}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#9ca3af" />

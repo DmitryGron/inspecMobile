@@ -1,19 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-
-// Backend builds photo URLs from its own BASE_URL env var, which may differ from the
-// address the mobile app actually uses (EXPO_PUBLIC_API_URL). Swap the origin so the
-// device always fetches photos from the same host it uses for API calls.
-function resolvePhotoUrl(url: string): string {
-  const apiBase = process.env.EXPO_PUBLIC_API_URL ?? '';
-  try {
-    const { pathname } = new URL(url);
-    return `${apiBase}${pathname}`;
-  } catch {
-    return url;
-  }
-}
 import {
   View,
   ScrollView,
@@ -28,11 +15,23 @@ import {
 } from 'react-native';
 
 import { useDialog } from '@/components/ConfirmDialog';
-
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { photosService } from '@/services/photos.service';
 import { useQueueStore } from '@/store';
 import type { Photo } from '@/types/api';
+
+// Backend builds photo URLs from its own BASE_URL env var, which may differ from the
+// address the mobile app actually uses (EXPO_PUBLIC_API_URL). Swap the origin so the
+// device always fetches photos from the same host it uses for API calls.
+function resolvePhotoUrl(url: string): string {
+  const apiBase = process.env.EXPO_PUBLIC_API_URL ?? '';
+  try {
+    const { pathname } = new URL(url);
+    return `${apiBase}${pathname}`;
+  } catch {
+    return url;
+  }
+}
 
 interface PhotoRowProps {
   photos: Photo[];
@@ -176,7 +175,10 @@ export default function PhotoRow({
             onPress={() => setViewerIndex(index)}
             onLongPress={() => handleLongPress(photo, index)}
           >
-            <Image source={{ uri: resolvePhotoUrl(photo.url) }} className="w-16 h-16 rounded mr-2" />
+            <Image
+              source={{ uri: resolvePhotoUrl(photo.url) }}
+              className="w-16 h-16 rounded mr-2"
+            />
           </Pressable>
         ))}
         {!disabled && (

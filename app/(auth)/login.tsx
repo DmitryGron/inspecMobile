@@ -10,9 +10,9 @@ import {
   View,
 } from 'react-native';
 
+import { useTranslation } from '@/hooks/useTranslation';
 import { authService } from '@/services/auth';
 import { useAuthStore } from '@/store/auth/authStore';
-import { useTranslation } from '@/hooks/useTranslation';
 
 export default function LoginScreen() {
   const { setTokens } = useAuthStore();

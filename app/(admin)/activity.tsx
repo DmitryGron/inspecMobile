@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import {
@@ -10,8 +11,6 @@ import {
   Modal,
   TextInput,
 } from 'react-native';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { useTranslation } from '@/hooks/useTranslation';
 import { auditLogService } from '@/services/audit-log.service';
@@ -160,7 +159,9 @@ export default function ActivityScreen() {
                 className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100 dark:bg-gray-700'}`}
                 onPress={() => setEntityTypeFilter(f.value)}
               >
-                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
+                <Text
+                  className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}
+                >
                   {f.label}
                 </Text>
               </Pressable>
@@ -177,7 +178,9 @@ export default function ActivityScreen() {
           setShowActorPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500 dark:text-gray-400">{dictionary.activity.actor}</Text>
+        <Text className="text-sm text-gray-500 dark:text-gray-400">
+          {dictionary.activity.actor}
+        </Text>
         <View className="flex-row items-center gap-2">
           <Text className="text-sm font-medium text-gray-900 dark:text-white">
             {selectedActor ? selectedActor.email : dictionary.common.all}
@@ -239,7 +242,9 @@ export default function ActivityScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="time-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.activity.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              {dictionary.activity.empty}
+            </Text>
           </View>
         }
         ListFooterComponent={
@@ -286,7 +291,9 @@ export default function ActivityScreen() {
                     setShowActorPicker(false);
                   }}
                 >
-                  <Text className="text-base text-gray-900 dark:text-white">{dictionary.activity.allActors}</Text>
+                  <Text className="text-base text-gray-900 dark:text-white">
+                    {dictionary.activity.allActors}
+                  </Text>
                   {!actorFilter && <Text className="text-blue-600 text-base">✓</Text>}
                 </Pressable>
               }

@@ -11,6 +11,7 @@ import {
   Modal,
   Switch,
 } from 'react-native';
+
 import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
@@ -167,7 +168,9 @@ export default function PenaltyConfigScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="scale-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.penalty.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              {dictionary.penalty.empty}
+            </Text>
           </View>
         }
         renderItem={({ item: config }) => {
@@ -181,8 +184,12 @@ export default function PenaltyConfigScreen() {
               <View className="bg-white dark:bg-gray-800 rounded-l-xl p-4 ml-4 border border-gray-100 dark:border-gray-700 shadow-sm">
                 <View className="flex-row items-start justify-between mb-1">
                   <View className="flex-1 mr-2">
-                    <Text className="text-base font-semibold text-gray-900 dark:text-white">{label}</Text>
-                    <Text className="text-xs text-gray-400 dark:text-gray-500 font-mono">{config.itemType}</Text>
+                    <Text className="text-base font-semibold text-gray-900 dark:text-white">
+                      {label}
+                    </Text>
+                    <Text className="text-xs text-gray-400 dark:text-gray-500 font-mono">
+                      {config.itemType}
+                    </Text>
                   </View>
                 </View>
 
@@ -260,7 +267,9 @@ export default function PenaltyConfigScreen() {
                 value={newItemType}
                 onChangeText={setNewItemType}
               />
-              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-4">{dictionary.penalty.typeNameHint}</Text>
+              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+                {dictionary.penalty.typeNameHint}
+              </Text>
 
               <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.penalty.weight}

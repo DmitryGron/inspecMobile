@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Switch,
 } from 'react-native';
+
 import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
@@ -143,7 +144,9 @@ export default function ObjectTypesScreen() {
           <SwipeableItem onDelete={() => handleDelete(item)}>
             <View className="bg-white dark:bg-gray-800 rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 dark:border-gray-700 flex-row items-center justify-between">
               <View className="flex-1 mr-2">
-                <Text className="text-base font-medium text-gray-900 dark:text-white">{item.name}</Text>
+                <Text className="text-base font-medium text-gray-900 dark:text-white">
+                  {item.name}
+                </Text>
                 {!item.isActive && (
                   <Text className="text-xs text-red-500 mt-0.5">{dictionary.common.inactive}</Text>
                 )}
@@ -152,7 +155,9 @@ export default function ObjectTypesScreen() {
                     className="bg-gray-100 dark:bg-gray-700 rounded px-2 py-1"
                     onPress={() => openRename(item)}
                   >
-                    <Text className="text-xs text-gray-700 dark:text-gray-300">{dictionary.common.rename}</Text>
+                    <Text className="text-xs text-gray-700 dark:text-gray-300">
+                      {dictionary.common.rename}
+                    </Text>
                   </Pressable>
                 </View>
               </View>
@@ -169,7 +174,9 @@ export default function ObjectTypesScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="pricetag-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.objectTypes.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              {dictionary.objectTypes.empty}
+            </Text>
           </View>
         }
       />
@@ -242,7 +249,9 @@ export default function ObjectTypesScreen() {
                 value={newName}
                 onChangeText={setNewName}
               />
-              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-6">{dictionary.objectTypes.nameHint}</Text>
+              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-6">
+                {dictionary.objectTypes.nameHint}
+              </Text>
 
               <Pressable
                 className="bg-blue-600 rounded-lg py-4 items-center"

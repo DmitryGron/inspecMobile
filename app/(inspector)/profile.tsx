@@ -47,13 +47,12 @@ export default function InspectorProfileScreen() {
 
       <View className="bg-gray-100 dark:bg-gray-700 rounded-xl p-4 mb-8">
         <Text className="text-sm text-gray-500 dark:text-gray-400 mb-1">Role</Text>
-        <Text className="text-base text-gray-900 dark:text-white">{role === 'admin' ? 'Admin' : 'Inspector'}</Text>
+        <Text className="text-base text-gray-900 dark:text-white">
+          {role === 'admin' ? 'Admin' : 'Inspector'}
+        </Text>
       </View>
 
-      <Pressable
-        className="w-full bg-red-600 rounded-xl py-3 items-center"
-        onPress={handleLogout}
-      >
+      <Pressable className="w-full bg-red-600 rounded-xl py-3 items-center" onPress={handleLogout}>
         <Text className="text-white text-base font-semibold">Logout</Text>
       </Pressable>
     </View>

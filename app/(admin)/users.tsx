@@ -12,6 +12,7 @@ import {
   Switch,
   RefreshControl,
 } from 'react-native';
+
 import { useDialog } from '@/components/ConfirmDialog';
 import SwipeableItem from '@/components/SwipeableItem';
 import { format, useTranslation } from '@/hooks/useTranslation';
@@ -174,11 +175,15 @@ export default function AdminUsersScreen() {
                 <View className="flex-1 mr-3">
                   {item.name ? (
                     <>
-                      <Text className="text-base font-semibold text-gray-900 dark:text-white">{item.name}</Text>
+                      <Text className="text-base font-semibold text-gray-900 dark:text-white">
+                        {item.name}
+                      </Text>
                       <Text className="text-sm text-gray-500 dark:text-gray-400">{item.email}</Text>
                     </>
                   ) : (
-                    <Text className="text-base font-semibold text-gray-900 dark:text-white">{item.email}</Text>
+                    <Text className="text-base font-semibold text-gray-900 dark:text-white">
+                      {item.email}
+                    </Text>
                   )}
                   <View className="flex-row items-center mt-2 gap-2">
                     <Pressable
@@ -222,7 +227,9 @@ export default function AdminUsersScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="people-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.users.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+              {dictionary.users.empty}
+            </Text>
           </View>
         }
         ListFooterComponent={
@@ -280,7 +287,13 @@ export default function AdminUsersScreen() {
                   className={`flex-1 rounded-lg py-3 items-center ${role === 'user' ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`}
                   onPress={() => setRole('user')}
                 >
-                  <Text className={role === 'user' ? 'text-white font-semibold' : 'text-gray-700 dark:text-gray-300'}>
+                  <Text
+                    className={
+                      role === 'user'
+                        ? 'text-white font-semibold'
+                        : 'text-gray-700 dark:text-gray-300'
+                    }
+                  >
                     {dictionary.users.roleInspector}
                   </Text>
                 </Pressable>
@@ -288,7 +301,13 @@ export default function AdminUsersScreen() {
                   className={`flex-1 rounded-lg py-3 items-center ${role === 'admin' ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`}
                   onPress={() => setRole('admin')}
                 >
-                  <Text className={role === 'admin' ? 'text-white font-semibold' : 'text-gray-700 dark:text-gray-300'}>
+                  <Text
+                    className={
+                      role === 'admin'
+                        ? 'text-white font-semibold'
+                        : 'text-gray-700 dark:text-gray-300'
+                    }
+                  >
                     {dictionary.users.roleAdmin}
                   </Text>
                 </Pressable>

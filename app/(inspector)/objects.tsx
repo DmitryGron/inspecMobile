@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
 import { router } from 'expo-router';
@@ -13,10 +14,8 @@ import {
   Platform,
   RefreshControl,
 } from 'react-native';
+
 import { useDialog } from '@/components/ConfirmDialog';
-
-import Ionicons from '@expo/vector-icons/Ionicons';
-
 import ObjectCard from '@/components/ObjectCard';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { inspectionsService } from '@/services/inspections.service';
@@ -194,7 +193,9 @@ export default function ObjectsScreen() {
           !loading ? (
             <View className="items-center justify-center py-16">
               <Ionicons name="business-outline" size={48} color="#d1d5db" />
-              <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">No objects found</Text>
+              <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">
+                No objects found
+              </Text>
             </View>
           ) : null
         }
@@ -215,10 +216,16 @@ export default function ObjectsScreen() {
       >
         <View className="flex-1 justify-end bg-black/50">
           <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
-            <Text className="text-xl font-bold text-gray-900 dark:text-white mb-1">Create Inspection</Text>
-            <Text className="text-base text-gray-500 dark:text-gray-400 mb-6">{selectedObject?.name}</Text>
+            <Text className="text-xl font-bold text-gray-900 dark:text-white mb-1">
+              Create Inspection
+            </Text>
+            <Text className="text-base text-gray-500 dark:text-gray-400 mb-6">
+              {selectedObject?.name}
+            </Text>
 
-            <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Inspection Date</Text>
+            <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Inspection Date
+            </Text>
 
             {Platform.OS === 'android' && !showDatePicker && (
               <Pressable
