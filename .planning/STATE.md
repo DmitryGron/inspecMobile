@@ -99,6 +99,12 @@ Phase 5 [          ] 0%
 - [x] Phase 2: Build auth service (services/auth.ts) and login screen (Plan 01 DONE)
 - [x] Phase 2: Update initialize() with JWT exp check and conditional refresh (Plan 02 DONE)
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260424-p4o | Add light/dark theme support to inspecMobile | 2026-04-24 | 3321f7c | [260424-p4o-add-light-dark-theme-support-to-inspecmo](.planning/quick/260424-p4o-add-light-dark-theme-support-to-inspecmo/) |
+
 ### Blockers
 
 None.
