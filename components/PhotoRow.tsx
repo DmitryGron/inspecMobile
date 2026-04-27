@@ -181,7 +181,7 @@ export default function PhotoRow({
         ))}
         {!disabled && (
           <Pressable
-            className="w-16 h-16 rounded bg-gray-100 border border-dashed border-gray-300 items-center justify-center mr-2"
+            className="w-16 h-16 rounded bg-gray-100 dark:bg-gray-700 border border-dashed border-gray-300 items-center justify-center mr-2"
             onPress={handleAddPhoto}
             disabled={uploading}
           >
