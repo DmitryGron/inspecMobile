@@ -7,6 +7,7 @@ const baseInspection = {
   status: 'scheduled' as const,
   closedAt: null, penaltyScore: null,
   reopenedBy: null, reopenedAt: null,
+  approvedAt: null, approvedBy: null,
   createdAt: '2026-04-09T00:00:00.000Z',
   updatedAt: '2026-04-09T00:00:00.000Z',
 };

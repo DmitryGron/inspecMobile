@@ -2,9 +2,9 @@ import axios from 'axios';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, Pressable } from 'react-native';
-import { useDialog } from '@/components/ConfirmDialog';
 
 import ChecklistItemCard from '@/components/ChecklistItemCard';
+import { useDialog } from '@/components/ConfirmDialog';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useObjectsCache } from '@/hooks/useObjectsCache';
 import { inspectionsService } from '@/services/inspections.service';
@@ -65,7 +65,7 @@ export default function InspectionDetailScreen() {
   }, [inspection, objectsMap]);
 
   async function handleRatingChange(itemId: number, rating: ChecklistRating) {
-    if (!inspection) return;
+    if (!inspection || inspectionId === null) return;
     // Optimistic update
     setInspection((prev) =>
       prev
@@ -93,7 +93,7 @@ export default function InspectionDetailScreen() {
   }
 
   async function handleCommentChange(itemId: number, comment: string) {
-    if (!inspection) return;
+    if (!inspection || inspectionId === null) return;
     const commentValue = comment || null;
     // Optimistic update
     setInspection((prev) =>
@@ -336,14 +336,26 @@ export default function InspectionDetailScreen() {
 
   const statusStyles: Record<string, { bg: string; text: string }> = {
     scheduled: { bg: 'bg-blue-100 dark:bg-blue-900', text: 'text-blue-700 dark:text-blue-300' },
-    in_progress: { bg: 'bg-green-100 dark:bg-green-900', text: 'text-green-700 dark:text-green-300' },
-    paused: { bg: 'bg-yellow-100 dark:bg-yellow-900', text: 'text-yellow-700 dark:text-yellow-300' },
+    in_progress: {
+      bg: 'bg-green-100 dark:bg-green-900',
+      text: 'text-green-700 dark:text-green-300',
+    },
+    paused: {
+      bg: 'bg-yellow-100 dark:bg-yellow-900',
+      text: 'text-yellow-700 dark:text-yellow-300',
+    },
     closed: { bg: 'bg-gray-200 dark:bg-gray-700', text: 'text-gray-600 dark:text-gray-300' },
   };
-  const badge = statusStyles[inspection.status] ?? { bg: 'bg-gray-100 dark:bg-gray-700', text: 'text-gray-500 dark:text-gray-400' };
+  const badge = statusStyles[inspection.status] ?? {
+    bg: 'bg-gray-100 dark:bg-gray-700',
+    text: 'text-gray-500 dark:text-gray-400',
+  };
 
   return (
-    <ScrollView className="flex-1 bg-gray-50 dark:bg-gray-900" contentContainerStyle={{ paddingBottom: 32 }}>
+    <ScrollView
+      className="flex-1 bg-gray-50 dark:bg-gray-900"
+      contentContainerStyle={{ paddingBottom: 32 }}
+    >
       {/* Header */}
       <View className="px-4 pt-6 pb-4 mb-4 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 shadow-sm">
         <Text className="text-xl font-bold text-gray-900 dark:text-white">{objectName}</Text>
@@ -411,7 +423,9 @@ export default function InspectionDetailScreen() {
       </View>
 
       {/* Checklist Items */}
-      <Text className="px-4 mb-3 text-base font-semibold text-gray-700 dark:text-gray-200">Checklist Items</Text>
+      <Text className="px-4 mb-3 text-base font-semibold text-gray-700 dark:text-gray-200">
+        Checklist Items
+      </Text>
       {inspection.checklistItems.map((item) => (
         <ChecklistItemCard
           key={item.id}
