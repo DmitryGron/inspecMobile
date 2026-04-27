@@ -138,16 +138,16 @@ export default function ActivityScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 bg-gray-50 dark:bg-gray-900 items-center justify-center">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
       {/* Entity type filter pills */}
-      <View className="bg-white border-b border-gray-100 px-4 py-2">
+      <View className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-4 py-2">
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -157,10 +157,10 @@ export default function ActivityScreen() {
             const active = entityTypeFilter === f.value;
             return (
               <Pressable
-                className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100'}`}
+                className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100 dark:bg-gray-700'}`}
                 onPress={() => setEntityTypeFilter(f.value)}
               >
-                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600'}`}>
+                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
                   {f.label}
                 </Text>
               </Pressable>
@@ -171,15 +171,15 @@ export default function ActivityScreen() {
 
       {/* Actor filter row */}
       <Pressable
-        className="bg-white border-b border-gray-200 px-4 py-3 flex-row items-center justify-between"
+        className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex-row items-center justify-between"
         onPress={() => {
           setActorSearch('');
           setShowActorPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500">{dictionary.activity.actor}</Text>
+        <Text className="text-sm text-gray-500 dark:text-gray-400">{dictionary.activity.actor}</Text>
         <View className="flex-row items-center gap-2">
-          <Text className="text-sm font-medium text-gray-900">
+          <Text className="text-sm font-medium text-gray-900 dark:text-white">
             {selectedActor ? selectedActor.email : dictionary.common.all}
           </Text>
           {actorFilter && (
@@ -190,10 +190,10 @@ export default function ActivityScreen() {
                 setActorFilter(undefined);
               }}
             >
-              <Text className="text-gray-400 text-base leading-none">✕</Text>
+              <Text className="text-gray-400 dark:text-gray-500 text-base leading-none">✕</Text>
             </Pressable>
           )}
-          <Text className="text-gray-400 text-xs">›</Text>
+          <Text className="text-gray-400 dark:text-gray-500 text-xs">›</Text>
         </View>
       </Pressable>
 
@@ -204,22 +204,22 @@ export default function ActivityScreen() {
           const label = getActionLabel(item.action);
           const colors = ACTION_COLORS[item.action] ?? { bg: 'bg-gray-100', text: 'text-gray-600' };
           return (
-            <View className="bg-white rounded-lg p-4 mb-2 mx-4 shadow-sm border border-gray-100">
+            <View className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-2 mx-4 shadow-sm border border-gray-100 dark:border-gray-700">
               <View className="flex-row items-center justify-between mb-1">
                 <View className={`${colors.bg} rounded-full px-2 py-0.5`}>
                   <Text className={`${colors.text} text-xs font-medium`}>{label}</Text>
                 </View>
-                <Text className="text-gray-400 text-xs">
+                <Text className="text-gray-400 dark:text-gray-500 text-xs">
                   {new Date(item.createdAt).toLocaleString()}
                 </Text>
               </View>
-              <Text className="text-gray-700 text-sm">
+              <Text className="text-gray-700 dark:text-gray-300 text-sm">
                 <Text className="font-medium">{item.actorEmail ?? `User #${item.actorId}`}</Text>
                 {' · '}
                 {item.entityType} #{item.entityId}
               </Text>
               {item.metadata && Object.keys(item.metadata).length > 0 && (
-                <Text className="text-gray-400 text-xs mt-1" numberOfLines={2}>
+                <Text className="text-gray-400 dark:text-gray-500 text-xs mt-1" numberOfLines={2}>
                   {JSON.stringify(item.metadata)}
                 </Text>
               )}
@@ -231,7 +231,7 @@ export default function ActivityScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           total > 0 ? (
-            <Text className="text-xs text-gray-400 px-4 pt-3 pb-1">
+            <Text className="text-xs text-gray-400 dark:text-gray-500 px-4 pt-3 pb-1">
               {dictionary.activity.entries.replace('{count}', String(total))}
             </Text>
           ) : null
@@ -239,7 +239,7 @@ export default function ActivityScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="time-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{dictionary.activity.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.activity.empty}</Text>
           </View>
         }
         ListFooterComponent={
@@ -260,13 +260,13 @@ export default function ActivityScreen() {
         onRequestClose={() => setShowActorPicker(false)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-2xl" style={{ maxHeight: '70%' }}>
+          <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: '70%' }}>
             <View className="px-6 pt-6 pb-3">
-              <Text className="text-xl font-bold text-gray-900 mb-4">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white mb-4">
                 {dictionary.activity.filterByActor}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white"
                 placeholder={dictionary.activity.searchUsers}
                 placeholderTextColor="#9ca3af"
                 value={actorSearch}
@@ -280,25 +280,25 @@ export default function ActivityScreen() {
               keyboardShouldPersistTaps="handled"
               ListHeaderComponent={
                 <Pressable
-                  className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                  className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                   onPress={() => {
                     setActorFilter(undefined);
                     setShowActorPicker(false);
                   }}
                 >
-                  <Text className="text-base text-gray-900">{dictionary.activity.allActors}</Text>
+                  <Text className="text-base text-gray-900 dark:text-white">{dictionary.activity.allActors}</Text>
                   {!actorFilter && <Text className="text-blue-600 text-base">✓</Text>}
                 </Pressable>
               }
               renderItem={({ item }) => (
                 <Pressable
-                  className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100"
+                  className="flex-row items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                   onPress={() => {
                     setActorFilter(item.id);
                     setShowActorPicker(false);
                   }}
                 >
-                  <Text className="text-base text-gray-900">{item.email}</Text>
+                  <Text className="text-base text-gray-900 dark:text-white">{item.email}</Text>
                   {actorFilter === item.id && <Text className="text-blue-600 text-base">✓</Text>}
                 </Pressable>
               )}

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, router } from 'expo-router';
+import { useColorScheme } from 'nativewind';
 import { View, Pressable, Text } from 'react-native';
 
 import SyncBanner from '@/components/SyncBanner';
@@ -19,6 +20,7 @@ function BackButton({ href }: { href: string }) {
 
 function LanguageToggle() {
   const { locale, setLocale } = useTranslation();
+  const { colorScheme } = useColorScheme();
   return (
     <View style={{ flexDirection: 'row', marginRight: 12 }}>
       <Pressable
@@ -26,13 +28,13 @@ function LanguageToggle() {
         style={{
           paddingHorizontal: 8,
           paddingVertical: 4,
-          backgroundColor: locale === 'en' ? '#2563eb' : '#e5e7eb',
+          backgroundColor: locale === 'en' ? '#2563eb' : colorScheme === 'dark' ? '#374151' : '#e5e7eb',
           borderTopLeftRadius: 6,
           borderBottomLeftRadius: 6,
         }}
       >
         <Text
-          style={{ fontSize: 12, fontWeight: '600', color: locale === 'en' ? '#fff' : '#374151' }}
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'en' ? '#fff' : colorScheme === 'dark' ? '#d1d5db' : '#374151' }}
         >
           EN
         </Text>
@@ -42,11 +44,11 @@ function LanguageToggle() {
         style={{
           paddingHorizontal: 8,
           paddingVertical: 4,
-          backgroundColor: locale === 'ru' ? '#2563eb' : '#e5e7eb',
+          backgroundColor: locale === 'ru' ? '#2563eb' : colorScheme === 'dark' ? '#374151' : '#e5e7eb',
         }}
       >
         <Text
-          style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : '#374151' }}
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'ru' ? '#fff' : colorScheme === 'dark' ? '#d1d5db' : '#374151' }}
         >
           RU
         </Text>
@@ -56,13 +58,13 @@ function LanguageToggle() {
         style={{
           paddingHorizontal: 8,
           paddingVertical: 4,
-          backgroundColor: locale === 'lv' ? '#2563eb' : '#e5e7eb',
+          backgroundColor: locale === 'lv' ? '#2563eb' : colorScheme === 'dark' ? '#374151' : '#e5e7eb',
           borderTopRightRadius: 6,
           borderBottomRightRadius: 6,
         }}
       >
         <Text
-          style={{ fontSize: 12, fontWeight: '600', color: locale === 'lv' ? '#fff' : '#374151' }}
+          style={{ fontSize: 12, fontWeight: '600', color: locale === 'lv' ? '#fff' : colorScheme === 'dark' ? '#d1d5db' : '#374151' }}
         >
           LV
         </Text>
@@ -86,12 +88,19 @@ function ScreenTitle({ text }: { text: string }) {
 
 export default function AdminTabLayout() {
   const { dictionary } = useTranslation();
+  const { colorScheme } = useColorScheme();
   return (
     <View style={{ flex: 1 }}>
       <SyncBanner />
       <Tabs
         screenOptions={{
           headerRight: () => <LanguageToggle />,
+          tabBarStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#111827' : '#ffffff',
+            borderTopColor: colorScheme === 'dark' ? '#1f2937' : '#e5e7eb',
+          },
+          tabBarActiveTintColor: '#2563eb',
+          tabBarInactiveTintColor: colorScheme === 'dark' ? '#6b7280' : '#9ca3af',
         }}
       >
         <Tabs.Screen

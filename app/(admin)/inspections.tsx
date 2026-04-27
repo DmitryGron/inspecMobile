@@ -227,18 +227,18 @@ export default function AdminInspectionsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center bg-gray-50">
+      <View className="flex-1 justify-center items-center bg-gray-50 dark:bg-gray-900">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
       {/* Search bar */}
-      <View className="px-4 pt-3 pb-2 bg-white border-b border-gray-200">
+      <View className="px-4 pt-3 pb-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <TextInput
-          className="px-4 py-2 text-gray-900 bg-gray-100 rounded-lg"
+          className="px-4 py-2 text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 rounded-lg"
           placeholder={dictionary.inspections.searchPlaceholder}
           placeholderTextColor="#9ca3af"
           value={search}
@@ -247,17 +247,17 @@ export default function AdminInspectionsScreen() {
       </View>
 
       {/* Status filter pills */}
-      <View className="px-4 py-2 bg-white border-b border-gray-100">
+      <View className="px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {STATUS_FILTERS.map((f) => {
             const active = statusFilter === f.value;
             return (
               <Pressable
                 key={f.label}
-                className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100'}`}
+                className={`rounded-full px-3 py-1.5 mr-2 ${active ? 'bg-blue-600' : 'bg-gray-100 dark:bg-gray-700'}`}
                 onPress={() => setStatusFilter(f.value)}
               >
-                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600'}`}>
+                <Text className={`text-xs font-medium ${active ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`}>
                   {f.label}
                 </Text>
               </Pressable>
@@ -268,15 +268,15 @@ export default function AdminInspectionsScreen() {
 
       {/* Inspector filter row */}
       <Pressable
-        className="flex-row justify-between items-center px-4 py-3 bg-white border-b border-gray-200"
+        className="flex-row justify-between items-center px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
         onPress={() => {
           setUserSearch('');
           setShowUserPicker(true);
         }}
       >
-        <Text className="text-sm text-gray-500">{dictionary.inspections.inspector}</Text>
+        <Text className="text-sm text-gray-500 dark:text-gray-400">{dictionary.inspections.inspector}</Text>
         <View className="flex-row gap-2 items-center">
-          <Text className="text-sm font-medium text-gray-900">
+          <Text className="text-sm font-medium text-gray-900 dark:text-white">
             {selectedUser ? selectedUser.name || selectedUser.email : dictionary.common.all}
           </Text>
           {userFilter && (
@@ -287,10 +287,10 @@ export default function AdminInspectionsScreen() {
                 setUserFilter(undefined);
               }}
             >
-              <Text className="text-base leading-none text-gray-400">✕</Text>
+              <Text className="text-base leading-none text-gray-400 dark:text-gray-500">✕</Text>
             </Pressable>
           )}
-          <Text className="text-xs text-gray-400">›</Text>
+          <Text className="text-xs text-gray-400 dark:text-gray-500">›</Text>
         </View>
       </Pressable>
 
@@ -322,7 +322,7 @@ export default function AdminInspectionsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           <View className="flex-row justify-between items-center px-4 pt-4 pb-3">
-            <Text className="text-xl font-bold text-gray-900">
+            <Text className="text-xl font-bold text-gray-900 dark:text-white">
               {dictionary.inspections.title}
               {total > 0 ? ` (${total})` : ''}
             </Text>
@@ -342,7 +342,7 @@ export default function AdminInspectionsScreen() {
         ListEmptyComponent={
           <View className="justify-center items-center py-16">
             <Ionicons name="document-text-outline" size={48} color="#d1d5db" />
-            <Text className="mt-3 text-base text-gray-500">{dictionary.inspections.empty}</Text>
+            <Text className="mt-3 text-base text-gray-500 dark:text-gray-400">{dictionary.inspections.empty}</Text>
           </View>
         }
         ListFooterComponent={
@@ -374,29 +374,29 @@ export default function AdminInspectionsScreen() {
         >
           <Pressable onPress={() => {}}>
             {createStep === 'form' && (
-              <View className="px-6 pt-6 pb-10 bg-white rounded-t-2xl">
-                <Text className="mb-6 text-xl font-bold text-gray-900">
+              <View className="px-6 pt-6 pb-10 bg-white dark:bg-gray-800 rounded-t-2xl">
+                <Text className="mb-6 text-xl font-bold text-gray-900 dark:text-white">
                   {dictionary.inspections.newInspection}
                 </Text>
-                <Text className="mb-1 text-sm font-medium text-gray-700">
+                <Text className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                   {dictionary.inspections.object}
                 </Text>
                 <Pressable
-                  className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
+                  className="px-4 py-3 mb-4 bg-gray-100 dark:bg-gray-700 rounded-lg"
                   onPress={() => {
                     setObjectSearch('');
                     setCreateStep('object');
                   }}
                 >
-                  <Text className={createObject ? 'text-gray-900' : 'text-gray-400'}>
+                  <Text className={createObject ? 'text-gray-900 dark:text-white' : 'text-gray-400'}>
                     {createObject ? createObject.name : dictionary.inspections.selectObject}
                   </Text>
                 </Pressable>
-                <Text className="mb-1 text-sm font-medium text-gray-700">
+                <Text className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                   {dictionary.inspections.scheduledDate}
                 </Text>
                 {Platform.OS === 'ios' ? (
-                  <View className="mb-4 bg-gray-100 rounded-lg">
+                  <View className="mb-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
                     <DateTimePicker
                       mode="date"
                       display="spinner"
@@ -409,10 +409,10 @@ export default function AdminInspectionsScreen() {
                 ) : (
                   <>
                     <Pressable
-                      className="px-4 py-3 mb-4 bg-gray-100 rounded-lg"
+                      className="px-4 py-3 mb-4 bg-gray-100 dark:bg-gray-700 rounded-lg"
                       onPress={() => setShowDatePicker(true)}
                     >
-                      <Text className="text-gray-900">
+                      <Text className="text-gray-900 dark:text-white">
                         {createDate.toLocaleDateString('en-CA')}
                       </Text>
                     </Pressable>
@@ -430,14 +430,14 @@ export default function AdminInspectionsScreen() {
                     )}
                   </>
                 )}
-                <Text className="mb-1 text-sm font-medium text-gray-700">
+                <Text className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                   {dictionary.inspections.assignTo}
                 </Text>
                 <Pressable
-                  className="px-4 py-3 mb-1 bg-gray-100 rounded-lg"
+                  className="px-4 py-3 mb-1 bg-gray-100 dark:bg-gray-700 rounded-lg"
                   onPress={() => setCreateStep('assign')}
                 >
-                  <Text className={createAssignedTo ? 'text-gray-900' : 'text-gray-400'}>
+                  <Text className={createAssignedTo ? 'text-gray-900 dark:text-white' : 'text-gray-400'}>
                     {createAssignedTo
                       ? (users.find((u) => u.id === createAssignedTo)?.email ?? 'Unknown')
                       : dictionary.inspections.assignToSelf}
@@ -481,22 +481,22 @@ export default function AdminInspectionsScreen() {
                   )}
                 </Pressable>
                 <Pressable className="items-center py-3 mt-2" onPress={() => setShowCreate(false)}>
-                  <Text className="text-gray-500">{dictionary.common.cancel}</Text>
+                  <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
                 </Pressable>
               </View>
             )}
 
             {createStep === 'object' && (
-              <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+              <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {dictionary.common.back}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">
+                  <Text className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
                     {dictionary.inspections.selectObject_title}
                   </Text>
                   <TextInput
-                    className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
+                    className="px-4 py-3 text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 rounded-lg"
                     placeholder={dictionary.common.search}
                     placeholderTextColor="#9ca3af"
                     value={objectSearch}
@@ -515,15 +515,15 @@ export default function AdminInspectionsScreen() {
                   keyboardShouldPersistTaps="handled"
                   renderItem={({ item }) => (
                     <Pressable
-                      className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
+                      className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                       onPress={() => {
                         setCreateObject(item);
                         setCreateStep('form');
                       }}
                     >
                       <View>
-                        <Text className="text-base text-gray-900">{item.name}</Text>
-                        <Text className="text-sm text-gray-500">{item.address}</Text>
+                        <Text className="text-base text-gray-900 dark:text-white">{item.name}</Text>
+                        <Text className="text-sm text-gray-500 dark:text-gray-400">{item.address}</Text>
                       </View>
                       {createObject?.id === item.id && <Text className="text-blue-600">✓</Text>}
                     </Pressable>
@@ -534,12 +534,12 @@ export default function AdminInspectionsScreen() {
             )}
 
             {createStep === 'assign' && (
-              <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+              <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
                 <View className="px-6 pt-6 pb-3">
                   <Pressable onPress={() => setCreateStep('form')} className="mb-3">
                     <Text className="text-sm text-blue-600">‹ {dictionary.common.back}</Text>
                   </Pressable>
-                  <Text className="mb-4 text-xl font-bold text-gray-900">
+                  <Text className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
                     {dictionary.inspections.assignTo_title}
                   </Text>
                 </View>
@@ -551,7 +551,7 @@ export default function AdminInspectionsScreen() {
                     const selfBusy = currentUserId != null && busyUserIds.has(currentUserId);
                     return (
                       <Pressable
-                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
+                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                         onPress={() => {
                           if (selfBusy) return;
                           setCreateAssignedTo(undefined);
@@ -560,7 +560,7 @@ export default function AdminInspectionsScreen() {
                       >
                         <View>
                           <Text
-                            className={`text-base ${selfBusy ? 'text-gray-400' : 'text-gray-900'}`}
+                            className={`text-base ${selfBusy ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}
                           >
                             {dictionary.inspections.selfDefault}
                           </Text>
@@ -578,7 +578,7 @@ export default function AdminInspectionsScreen() {
                     const busy = busyUserIds.has(item.id);
                     return (
                       <Pressable
-                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
+                        className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                         onPress={() => {
                           if (busy) return;
                           setCreateAssignedTo(item.id);
@@ -586,7 +586,7 @@ export default function AdminInspectionsScreen() {
                         }}
                       >
                         <View>
-                          <Text className={`text-base ${busy ? 'text-gray-400' : 'text-gray-900'}`}>
+                          <Text className={`text-base ${busy ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>
                             {item.email}
                           </Text>
                           {busy && (
@@ -621,13 +621,13 @@ export default function AdminInspectionsScreen() {
           onPress={() => setShowUserPicker(false)}
         >
           <Pressable onPress={() => {}}>
-            <View className="bg-white rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
+            <View className="bg-white dark:bg-gray-800 rounded-t-2xl" style={{ maxHeight: screenHeight * 0.7 }}>
               <View className="px-6 pt-6 pb-3">
-                <Text className="mb-4 text-xl font-bold text-gray-900">
+                <Text className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
                   {dictionary.inspections.filterByInspector}
                 </Text>
                 <TextInput
-                  className="px-4 py-3 text-gray-900 bg-gray-100 rounded-lg"
+                  className="px-4 py-3 text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 rounded-lg"
                   placeholder={dictionary.inspections.searchInspectors}
                   placeholderTextColor="#9ca3af"
                   value={userSearch}
@@ -642,13 +642,13 @@ export default function AdminInspectionsScreen() {
                 keyboardShouldPersistTaps="handled"
                 ListHeaderComponent={
                   <Pressable
-                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
+                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                     onPress={() => {
                       setUserFilter(undefined);
                       setShowUserPicker(false);
                     }}
                   >
-                    <Text className="text-base text-gray-900">
+                    <Text className="text-base text-gray-900 dark:text-white">
                       {dictionary.inspections.allInspectors}
                     </Text>
                     {!userFilter && <Text className="text-base text-blue-600">✓</Text>}
@@ -656,7 +656,7 @@ export default function AdminInspectionsScreen() {
                 }
                 renderItem={({ item }) => (
                   <Pressable
-                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100"
+                    className="flex-row justify-between items-center px-6 py-4 border-b border-gray-100 dark:border-gray-700"
                     onPress={() => {
                       setUserFilter(item.id);
                       setShowUserPicker(false);
@@ -665,11 +665,11 @@ export default function AdminInspectionsScreen() {
                     <View>
                       {item.name ? (
                         <>
-                          <Text className="text-base text-gray-900">{item.name}</Text>
-                          <Text className="text-sm text-gray-500">{item.email}</Text>
+                          <Text className="text-base text-gray-900 dark:text-white">{item.name}</Text>
+                          <Text className="text-sm text-gray-500 dark:text-gray-400">{item.email}</Text>
                         </>
                       ) : (
-                        <Text className="text-base text-gray-900">{item.email}</Text>
+                        <Text className="text-base text-gray-900 dark:text-white">{item.email}</Text>
                       )}
                     </View>
                     {userFilter === item.id && <Text className="text-base text-blue-600">✓</Text>}

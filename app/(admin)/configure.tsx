@@ -34,25 +34,25 @@ export default function ConfigureScreen() {
   );
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <Text className="text-xl font-bold text-gray-900 px-4 pt-6 pb-4">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <Text className="text-xl font-bold text-gray-900 dark:text-white px-4 pt-6 pb-4">
         {dictionary.configure.title}
       </Text>
-      <View className="mx-4 bg-white rounded-xl overflow-hidden border border-gray-100">
+      <View className="mx-4 bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700">
         {items.map((item, index) => (
           <Pressable
             key={item.route}
             className={`flex-row items-center px-4 py-4 ${
-              index < items.length - 1 ? 'border-b border-gray-100' : ''
+              index < items.length - 1 ? 'border-b border-gray-100 dark:border-gray-700' : ''
             }`}
             onPress={() => router.push(item.route as never)}
           >
-            <View className="bg-blue-50 rounded-lg p-2 mr-4">
+            <View className="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-2 mr-4">
               <Ionicons name={item.icon} size={22} color="#2563eb" />
             </View>
             <View className="flex-1">
-              <Text className="text-base font-medium text-gray-900">{item.title}</Text>
-              <Text className="text-sm text-gray-500 mt-0.5">{item.description}</Text>
+              <Text className="text-base font-medium text-gray-900 dark:text-white">{item.title}</Text>
+              <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{item.description}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
           </Pressable>

@@ -147,16 +147,16 @@ export default function AdminUsersScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 bg-gray-50 dark:bg-gray-900 items-center justify-center">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-gray-900">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <View className="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-row items-center justify-between">
+        <Text className="text-lg font-bold text-gray-900 dark:text-white">
           {format(dictionary.users.title, { count: users.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
@@ -169,16 +169,16 @@ export default function AdminUsersScreen() {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <SwipeableItem onDelete={() => handleDelete(item)} label={dictionary.common.remove}>
-            <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100">
+            <View className="bg-white dark:bg-gray-800 rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 dark:border-gray-700">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
                   {item.name ? (
                     <>
-                      <Text className="text-base font-semibold text-gray-900">{item.name}</Text>
-                      <Text className="text-sm text-gray-500">{item.email}</Text>
+                      <Text className="text-base font-semibold text-gray-900 dark:text-white">{item.name}</Text>
+                      <Text className="text-sm text-gray-500 dark:text-gray-400">{item.email}</Text>
                     </>
                   ) : (
-                    <Text className="text-base font-semibold text-gray-900">{item.email}</Text>
+                    <Text className="text-base font-semibold text-gray-900 dark:text-white">{item.email}</Text>
                   )}
                   <View className="flex-row items-center mt-2 gap-2">
                     <Pressable
@@ -222,7 +222,7 @@ export default function AdminUsersScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="people-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{dictionary.users.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.users.empty}</Text>
           </View>
         }
         ListFooterComponent={
@@ -242,16 +242,16 @@ export default function AdminUsersScreen() {
       >
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
-            <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">
+            <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white mb-6">
                 {dictionary.users.newUser}
               </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.users.email}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-4"
                 placeholder={dictionary.users.emailPlaceholder}
                 placeholderTextColor="#9ca3af"
                 value={email}
@@ -260,11 +260,11 @@ export default function AdminUsersScreen() {
                 keyboardType="email-address"
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.users.password}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-4"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-4"
                 placeholder={dictionary.users.passwordPlaceholder}
                 placeholderTextColor="#9ca3af"
                 value={password}
@@ -272,23 +272,23 @@ export default function AdminUsersScreen() {
                 secureTextEntry
               />
 
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 {dictionary.users.role}
               </Text>
               <View className="flex-row gap-3 mb-6">
                 <Pressable
-                  className={`flex-1 rounded-lg py-3 items-center ${role === 'user' ? 'bg-blue-600' : 'bg-gray-200'}`}
+                  className={`flex-1 rounded-lg py-3 items-center ${role === 'user' ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`}
                   onPress={() => setRole('user')}
                 >
-                  <Text className={role === 'user' ? 'text-white font-semibold' : 'text-gray-700'}>
+                  <Text className={role === 'user' ? 'text-white font-semibold' : 'text-gray-700 dark:text-gray-300'}>
                     {dictionary.users.roleInspector}
                   </Text>
                 </Pressable>
                 <Pressable
-                  className={`flex-1 rounded-lg py-3 items-center ${role === 'admin' ? 'bg-blue-600' : 'bg-gray-200'}`}
+                  className={`flex-1 rounded-lg py-3 items-center ${role === 'admin' ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`}
                   onPress={() => setRole('admin')}
                 >
-                  <Text className={role === 'admin' ? 'text-white font-semibold' : 'text-gray-700'}>
+                  <Text className={role === 'admin' ? 'text-white font-semibold' : 'text-gray-700 dark:text-gray-300'}>
                     {dictionary.users.roleAdmin}
                   </Text>
                 </Pressable>
@@ -309,7 +309,7 @@ export default function AdminUsersScreen() {
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
+                <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>
