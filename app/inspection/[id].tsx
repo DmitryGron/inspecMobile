@@ -302,7 +302,7 @@ export default function InspectionDetailScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center bg-gray-50">
+      <View className="flex-1 justify-center items-center bg-gray-50 dark:bg-gray-900">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
@@ -310,8 +310,8 @@ export default function InspectionDetailScreen() {
 
   if (isLocalRef) {
     return (
-      <View className="flex-1 justify-center items-center px-4 bg-gray-50">
-        <Text className="text-base text-center text-gray-500">
+      <View className="flex-1 justify-center items-center px-4 bg-gray-50 dark:bg-gray-900">
+        <Text className="text-base text-center text-gray-500 dark:text-gray-400">
           Inspection queued — checklist will be available after sync.
         </Text>
       </View>
@@ -320,7 +320,7 @@ export default function InspectionDetailScreen() {
 
   if (error || !inspection) {
     return (
-      <View className="flex-1 justify-center items-center px-4 bg-gray-50">
+      <View className="flex-1 justify-center items-center px-4 bg-gray-50 dark:bg-gray-900">
         <Text className="text-base text-center text-red-600">
           {error ?? 'Inspection not found'}
         </Text>
@@ -335,22 +335,22 @@ export default function InspectionDetailScreen() {
   const totalCount = inspection.checklistItems.length;
 
   const statusStyles: Record<string, { bg: string; text: string }> = {
-    scheduled: { bg: 'bg-blue-100', text: 'text-blue-700' },
-    in_progress: { bg: 'bg-green-100', text: 'text-green-700' },
-    paused: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
-    closed: { bg: 'bg-gray-200', text: 'text-gray-600' },
+    scheduled: { bg: 'bg-blue-100 dark:bg-blue-900', text: 'text-blue-700 dark:text-blue-300' },
+    in_progress: { bg: 'bg-green-100 dark:bg-green-900', text: 'text-green-700 dark:text-green-300' },
+    paused: { bg: 'bg-yellow-100 dark:bg-yellow-900', text: 'text-yellow-700 dark:text-yellow-300' },
+    closed: { bg: 'bg-gray-200 dark:bg-gray-700', text: 'text-gray-600 dark:text-gray-300' },
   };
-  const badge = statusStyles[inspection.status] ?? { bg: 'bg-gray-100', text: 'text-gray-500' };
+  const badge = statusStyles[inspection.status] ?? { bg: 'bg-gray-100 dark:bg-gray-700', text: 'text-gray-500 dark:text-gray-400' };
 
   return (
-    <ScrollView className="flex-1 bg-gray-50" contentContainerStyle={{ paddingBottom: 32 }}>
+    <ScrollView className="flex-1 bg-gray-50 dark:bg-gray-900" contentContainerStyle={{ paddingBottom: 32 }}>
       {/* Header */}
-      <View className="px-4 pt-6 pb-4 mb-4 bg-white border-b border-gray-100 shadow-sm">
-        <Text className="text-xl font-bold text-gray-900">{objectName}</Text>
-        <Text className="mt-1 text-sm text-gray-500">
+      <View className="px-4 pt-6 pb-4 mb-4 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 shadow-sm">
+        <Text className="text-xl font-bold text-gray-900 dark:text-white">{objectName}</Text>
+        <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Scheduled: {new Date(inspection.scheduledDate).toLocaleDateString()}
         </Text>
-        <Text className="text-sm text-gray-500 mt-0.5">
+        <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           {'Created: '}
           {new Date(inspection.createdAt).toLocaleString([], {
             dateStyle: 'short',
@@ -364,8 +364,8 @@ export default function InspectionDetailScreen() {
             </Text>
           </View>
           {inspection.approvedAt && (
-            <View className="bg-green-100 rounded-full px-2 py-0.5">
-              <Text className="text-xs font-medium text-green-700">
+            <View className="bg-green-100 dark:bg-green-900 rounded-full px-2 py-0.5">
+              <Text className="text-xs font-medium text-green-700 dark:text-green-300">
                 Approved{approverEmail ? ` by ${approverEmail}` : ''} on{' '}
                 {new Date(inspection.approvedAt).toLocaleDateString()}
               </Text>
@@ -375,12 +375,12 @@ export default function InspectionDetailScreen() {
         {totalCount > 0 && inspection.status !== 'closed' && (
           <View className="mt-3">
             <View className="flex-row justify-between mb-1">
-              <Text className="text-xs text-gray-500">Progress</Text>
-              <Text className="text-xs text-gray-500">
+              <Text className="text-xs text-gray-500 dark:text-gray-400">Progress</Text>
+              <Text className="text-xs text-gray-500 dark:text-gray-400">
                 {ratedCount} / {totalCount} rated
               </Text>
             </View>
-            <View className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <View className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
               <View
                 className="h-full bg-blue-500 rounded-full"
                 style={{ width: `${(ratedCount / totalCount) * 100}%` }}
@@ -411,7 +411,7 @@ export default function InspectionDetailScreen() {
       </View>
 
       {/* Checklist Items */}
-      <Text className="px-4 mb-3 text-base font-semibold text-gray-700">Checklist Items</Text>
+      <Text className="px-4 mb-3 text-base font-semibold text-gray-700 dark:text-gray-200">Checklist Items</Text>
       {inspection.checklistItems.map((item) => (
         <ChecklistItemCard
           key={item.id}
