@@ -1,14 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
+import { useColorScheme } from 'nativewind';
 import { View } from 'react-native';
 
 import SyncBanner from '@/components/SyncBanner';
 
 export default function InspectorTabLayout() {
+  const { colorScheme } = useColorScheme();
   return (
     <View style={{ flex: 1 }}>
       <SyncBanner />
-      <Tabs>
+      <Tabs
+        screenOptions={{
+          tabBarStyle: {
+            backgroundColor: colorScheme === 'dark' ? '#111827' : '#ffffff',
+            borderTopColor: colorScheme === 'dark' ? '#1f2937' : '#e5e7eb',
+          },
+          tabBarActiveTintColor: '#2563eb',
+          tabBarInactiveTintColor: colorScheme === 'dark' ? '#6b7280' : '#9ca3af',
+        }}
+      >
         <Tabs.Screen
           name="objects"
           options={{

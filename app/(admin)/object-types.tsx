@@ -119,16 +119,16 @@ export default function ObjectTypesScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 bg-gray-50 dark:bg-gray-900 items-center justify-center">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
-        <Text className="flex-1 text-sm text-gray-500">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <View className="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-row items-center gap-2">
+        <Text className="flex-1 text-sm text-gray-500 dark:text-gray-400">
           {format(dictionary.objectTypes.count, { count: types.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowCreate(true)}>
@@ -141,18 +141,18 @@ export default function ObjectTypesScreen() {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <SwipeableItem onDelete={() => handleDelete(item)}>
-            <View className="bg-white rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 flex-row items-center justify-between">
+            <View className="bg-white dark:bg-gray-800 rounded-l-lg p-4 ml-4 shadow-sm border border-gray-100 dark:border-gray-700 flex-row items-center justify-between">
               <View className="flex-1 mr-2">
-                <Text className="text-base font-medium text-gray-900">{item.name}</Text>
+                <Text className="text-base font-medium text-gray-900 dark:text-white">{item.name}</Text>
                 {!item.isActive && (
                   <Text className="text-xs text-red-500 mt-0.5">{dictionary.common.inactive}</Text>
                 )}
                 <View className="flex-row gap-2 mt-2">
                   <Pressable
-                    className="bg-gray-100 rounded px-2 py-1"
+                    className="bg-gray-100 dark:bg-gray-700 rounded px-2 py-1"
                     onPress={() => openRename(item)}
                   >
-                    <Text className="text-xs text-gray-700">{dictionary.common.rename}</Text>
+                    <Text className="text-xs text-gray-700 dark:text-gray-300">{dictionary.common.rename}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -169,7 +169,7 @@ export default function ObjectTypesScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="pricetag-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{dictionary.objectTypes.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.objectTypes.empty}</Text>
           </View>
         }
       />
@@ -182,15 +182,15 @@ export default function ObjectTypesScreen() {
       >
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setEditType(null)}>
           <Pressable onPress={() => {}}>
-            <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">
+            <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white mb-6">
                 {dictionary.objectTypes.renameType}
               </Text>
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.objects.name}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-6"
                 placeholder={dictionary.objectTypes.namePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
@@ -211,7 +211,7 @@ export default function ObjectTypesScreen() {
                 )}
               </Pressable>
               <Pressable className="py-3 items-center mt-2" onPress={() => setEditType(null)}>
-                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
+                <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>
@@ -226,23 +226,23 @@ export default function ObjectTypesScreen() {
       >
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowCreate(false)}>
           <Pressable onPress={() => {}}>
-            <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">
+            <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white mb-6">
                 {dictionary.objectTypes.newObjectType}
               </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.objects.name}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-1"
                 placeholder={dictionary.objectTypes.namePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 value={newName}
                 onChangeText={setNewName}
               />
-              <Text className="text-xs text-gray-400 mb-6">{dictionary.objectTypes.nameHint}</Text>
+              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-6">{dictionary.objectTypes.nameHint}</Text>
 
               <Pressable
                 className="bg-blue-600 rounded-lg py-4 items-center"
@@ -259,7 +259,7 @@ export default function ObjectTypesScreen() {
               </Pressable>
 
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowCreate(false)}>
-                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
+                <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>

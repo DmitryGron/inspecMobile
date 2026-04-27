@@ -164,17 +164,17 @@ export default function ObjectsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 bg-gray-50 dark:bg-gray-900 items-center justify-center">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <View className="px-4 py-3 bg-white border-b border-gray-200">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <View className="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <TextInput
-          className="bg-gray-100 rounded-lg px-4 py-2 text-gray-900"
+          className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2 text-gray-900 dark:text-white"
           placeholder="Search objects..."
           placeholderTextColor="#9ca3af"
           value={search}
@@ -194,7 +194,7 @@ export default function ObjectsScreen() {
           !loading ? (
             <View className="items-center justify-center py-16">
               <Ionicons name="business-outline" size={48} color="#d1d5db" />
-              <Text className="text-gray-500 text-base mt-3">No objects found</Text>
+              <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">No objects found</Text>
             </View>
           ) : null
         }
@@ -214,18 +214,18 @@ export default function ObjectsScreen() {
         onRequestClose={() => setSelectedObject(null)}
       >
         <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-            <Text className="text-xl font-bold text-gray-900 mb-1">Create Inspection</Text>
-            <Text className="text-base text-gray-600 mb-6">{selectedObject?.name}</Text>
+          <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
+            <Text className="text-xl font-bold text-gray-900 dark:text-white mb-1">Create Inspection</Text>
+            <Text className="text-base text-gray-500 dark:text-gray-400 mb-6">{selectedObject?.name}</Text>
 
-            <Text className="text-sm font-medium text-gray-700 mb-2">Inspection Date</Text>
+            <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Inspection Date</Text>
 
             {Platform.OS === 'android' && !showDatePicker && (
               <Pressable
-                className="bg-gray-100 rounded-lg px-4 py-3 mb-4"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 mb-4"
                 onPress={() => setShowDatePicker(true)}
               >
-                <Text className="text-gray-800">{date.toLocaleDateString()}</Text>
+                <Text className="text-gray-800 dark:text-white">{date.toLocaleDateString()}</Text>
               </Pressable>
             )}
 
@@ -260,7 +260,7 @@ export default function ObjectsScreen() {
             </Pressable>
 
             <Pressable className="py-3 items-center mt-2" onPress={() => setSelectedObject(null)}>
-              <Text className="text-gray-500">Cancel</Text>
+              <Text className="text-gray-500 dark:text-gray-400">Cancel</Text>
             </Pressable>
           </View>
         </View>

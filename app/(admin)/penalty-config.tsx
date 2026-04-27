@@ -138,16 +138,16 @@ export default function PenaltyConfigScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-gray-50 items-center justify-center">
+      <View className="flex-1 bg-gray-50 dark:bg-gray-900 items-center justify-center">
         <ActivityIndicator size="large" color="#2563eb" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <View className="px-4 py-3 bg-white border-b border-gray-200 flex-row items-center gap-2">
-        <Text className="flex-1 text-sm text-gray-500">
+    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+      <View className="px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-row items-center gap-2">
+        <Text className="flex-1 text-sm text-gray-500 dark:text-gray-400">
           {format(dictionary.penalty.count, { count: configs.length })}
         </Text>
         <Pressable className="bg-blue-600 rounded-lg px-4 py-2" onPress={() => setShowAdd(true)}>
@@ -160,14 +160,14 @@ export default function PenaltyConfigScreen() {
         keyExtractor={(item) => item.itemType}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
         ListHeaderComponent={
-          <Text className="text-sm text-gray-500 px-4 pt-4 mb-4">
+          <Text className="text-sm text-gray-500 dark:text-gray-400 px-4 pt-4 mb-4">
             {dictionary.penalty.description}
           </Text>
         }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Ionicons name="scale-outline" size={48} color="#d1d5db" />
-            <Text className="text-gray-500 text-base mt-3">{dictionary.penalty.empty}</Text>
+            <Text className="text-gray-500 dark:text-gray-400 text-base mt-3">{dictionary.penalty.empty}</Text>
           </View>
         }
         renderItem={({ item: config }) => {
@@ -178,17 +178,17 @@ export default function PenaltyConfigScreen() {
 
           return (
             <SwipeableItem onDelete={() => handleDelete(config.itemType)} itemGap={16}>
-              <View className="bg-white rounded-l-xl p-4 ml-4 border border-gray-100 shadow-sm">
+              <View className="bg-white dark:bg-gray-800 rounded-l-xl p-4 ml-4 border border-gray-100 dark:border-gray-700 shadow-sm">
                 <View className="flex-row items-start justify-between mb-1">
                   <View className="flex-1 mr-2">
-                    <Text className="text-base font-semibold text-gray-900">{label}</Text>
-                    <Text className="text-xs text-gray-400 font-mono">{config.itemType}</Text>
+                    <Text className="text-base font-semibold text-gray-900 dark:text-white">{label}</Text>
+                    <Text className="text-xs text-gray-400 dark:text-gray-500 font-mono">{config.itemType}</Text>
                   </View>
                 </View>
 
                 <View className="flex-row items-center justify-between mt-3">
                   <View className="flex-row items-center gap-2">
-                    <Text className="text-xs text-gray-500">
+                    <Text className="text-xs text-gray-500 dark:text-gray-400">
                       {config.isActive ? dictionary.common.active : dictionary.common.inactive}
                     </Text>
                     <Switch
@@ -201,7 +201,7 @@ export default function PenaltyConfigScreen() {
 
                   <View className="flex-row items-center gap-3">
                     <TextInput
-                      className="w-16 bg-gray-100 rounded-lg px-3 py-2 text-gray-900 text-base text-center"
+                      className="w-16 bg-gray-100 dark:bg-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white text-base text-center"
                       keyboardType="number-pad"
                       value={draft}
                       onChangeText={(text) =>
@@ -211,9 +211,9 @@ export default function PenaltyConfigScreen() {
                       placeholder="0"
                       placeholderTextColor="#9ca3af"
                     />
-                    <Text className="text-gray-500 text-sm">/ 100</Text>
+                    <Text className="text-gray-500 dark:text-gray-400 text-sm">/ 100</Text>
                     <Pressable
-                      className={`rounded-lg px-4 py-2 items-center ${isDirty ? 'bg-blue-600' : 'bg-gray-300'}`}
+                      className={`rounded-lg px-4 py-2 items-center ${isDirty ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'}`}
                       onPress={() => handleSaveWeight(config.itemType)}
                       disabled={!isDirty || isSaving}
                     >
@@ -221,7 +221,7 @@ export default function PenaltyConfigScreen() {
                         <ActivityIndicator color="#ffffff" size="small" />
                       ) : (
                         <Text
-                          className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500'}`}
+                          className={`font-semibold text-sm ${isDirty ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`}
                         >
                           {dictionary.common.save}
                         </Text>
@@ -243,16 +243,16 @@ export default function PenaltyConfigScreen() {
       >
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setShowAdd(false)}>
           <Pressable onPress={() => {}}>
-            <View className="bg-white rounded-t-2xl px-6 pt-6 pb-10">
-              <Text className="text-xl font-bold text-gray-900 mb-6">
+            <View className="bg-white dark:bg-gray-800 rounded-t-2xl px-6 pt-6 pb-10">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white mb-6">
                 {dictionary.penalty.newItem}
               </Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.penalty.typeName}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-1"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-1"
                 placeholder={dictionary.penalty.typeNamePlaceholder}
                 placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
@@ -260,13 +260,13 @@ export default function PenaltyConfigScreen() {
                 value={newItemType}
                 onChangeText={setNewItemType}
               />
-              <Text className="text-xs text-gray-400 mb-4">{dictionary.penalty.typeNameHint}</Text>
+              <Text className="text-xs text-gray-400 dark:text-gray-500 mb-4">{dictionary.penalty.typeNameHint}</Text>
 
-              <Text className="text-sm font-medium text-gray-700 mb-1">
+              <Text className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {dictionary.penalty.weight}
               </Text>
               <TextInput
-                className="bg-gray-100 rounded-lg px-4 py-3 text-gray-900 mb-6"
+                className="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-gray-900 dark:text-white mb-6"
                 keyboardType="number-pad"
                 value={newWeight}
                 onChangeText={setNewWeight}
@@ -289,7 +289,7 @@ export default function PenaltyConfigScreen() {
                 )}
               </Pressable>
               <Pressable className="py-3 items-center mt-2" onPress={() => setShowAdd(false)}>
-                <Text className="text-gray-500">{dictionary.common.cancel}</Text>
+                <Text className="text-gray-500 dark:text-gray-400">{dictionary.common.cancel}</Text>
               </Pressable>
             </View>
           </Pressable>

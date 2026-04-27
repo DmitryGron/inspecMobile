@@ -56,10 +56,10 @@ export default function LoginScreen() {
         <Text className="text-white text-3xl font-bold mb-2">{dictionary.login.appName}</Text>
         <Text className="text-slate-400 text-base mb-8">{dictionary.login.subtitle}</Text>
 
-        <View className="w-full bg-white rounded-2xl p-6 shadow-lg">
+        <View className="w-full bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
           {/* Email input */}
           <TextInput
-            className="w-full bg-slate-100 rounded-lg px-4 py-3 text-base text-slate-800 mb-4"
+            className="w-full bg-slate-100 dark:bg-gray-700 rounded-lg px-4 py-3 text-base text-slate-800 dark:text-white mb-4"
             placeholder={dictionary.login.emailPlaceholder}
             placeholderTextColor="#94a3b8"
             keyboardType="email-address"
@@ -74,9 +74,9 @@ export default function LoginScreen() {
           />
 
           {/* Password input with show/hide toggle */}
-          <View className="w-full flex-row items-center bg-slate-100 rounded-lg mb-6">
+          <View className="w-full flex-row items-center bg-slate-100 dark:bg-gray-700 rounded-lg mb-6">
             <TextInput
-              className="flex-1 px-4 py-3 text-base text-slate-800"
+              className="flex-1 px-4 py-3 text-base text-slate-800 dark:text-white"
               placeholder={dictionary.login.passwordPlaceholder}
               placeholderTextColor="#94a3b8"
               secureTextEntry={!showPassword}
